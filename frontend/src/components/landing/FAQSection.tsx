@@ -33,7 +33,7 @@ const FAQ_ITEMS: FAQItem[] = [
   {
     question: 'How many apparatus categories are covered?',
     answer:
-      'There are 6 Men’s Artistic Gymnastics (MAG) categories available: Floor Exercise, Pommel Horse, Vault, Still Rings, Parallel Bars, and Horizontal Bar.',
+      'There are 6 Men’s Artistic Gymnastics (MAG) categories available: Floor Exercise, Pommel Horse, Still Rings, Vault, Parallel Bars, and Horizontal Bar.',
   },
   {
     question: 'Is this platform accessible on mobile devices?',

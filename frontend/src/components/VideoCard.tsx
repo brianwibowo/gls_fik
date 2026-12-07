@@ -6,7 +6,7 @@ import { Play, Lock, Clock, ArrowUpRight } from 'lucide-react';
 import type { Video } from '@/lib/types';
 import { useAuth } from '@/lib/auth';
 import { VideoThumbnail } from '@/components/VideoThumbnail';
-import { videoLevelLabel } from '@/lib/video-level';
+import { videoLevelLabel, videoDisplayTitle } from '@/lib/video-level';
 
 interface VideoCardProps {
   video: Video;
@@ -75,15 +75,9 @@ export function VideoCard({ video, categoryName, className = '' }: VideoCardProp
       {/* Card body */}
       <div className="p-4 flex-1 flex flex-col justify-between">
         <div>
-          {categoryName && (
-            <p className="text-[11px] font-bold text-[#52636A] uppercase tracking-wider mb-1">
-              {categoryName}
-            </p>
-          )}
           <h3 className="text-sm sm:text-base font-bold text-[#1F2A2E] group-hover:text-slate-700 transition-colors leading-snug line-clamp-2">
-            {video.title}
+            {videoDisplayTitle(video.categoryId, video.level, categoryName, video.episodeNum)}
           </h3>
-          {video.description && <p className="mt-2 text-xs leading-relaxed text-slate-600 line-clamp-2">{video.description}</p>}
         </div>
 
         <div className="mt-4 flex items-center justify-between pt-3 border-t border-slate-100">

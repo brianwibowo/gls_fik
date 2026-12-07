@@ -12,6 +12,7 @@ import { FAQSection } from '@/components/landing/FAQSection';
 import { CTABanner } from '@/components/landing/CTABanner';
 import { useAuth } from '@/lib/auth';
 import { apiGetCategories, apiGetVideos } from '@/lib/api';
+import { englishCategoryName } from '@/lib/video-level';
 import type { Category, Video } from '@/lib/types';
 import {
   Activity,
@@ -41,6 +42,8 @@ function CategoryVideoRow({
     }
   };
 
+  const displayName = englishCategoryName(category.id, category.name);
+
   return (
     <motion.div
       id={`section-${category.id}`}
@@ -54,20 +57,19 @@ function CategoryVideoRow({
       <div className="flex items-end justify-between border-b border-slate-200 pb-3">
         <div className="min-w-0 pr-2">
           <h3 className="text-xl sm:text-2xl font-black text-[#1F2A2E] tracking-tight truncate">
-            {category.name}
+            {displayName}
           </h3>
-          <p className="text-xs sm:text-sm text-[#52636A] mt-0.5 line-clamp-1">{category.description}</p>
         </div>
 
         {/* Scroll Controls */}
         <div className="flex items-center gap-2 shrink-0">
           <span className="text-xs text-[#52636A] font-bold hidden sm:inline mr-1">
-            {videos.length} {videos.length === 1 ? 'episode' : 'episodes'}
+            {videos.length} {videos.length === 1 ? 'video' : 'videos'}
           </span>
           <button
             type="button"
             onClick={() => scroll('left')}
-            aria-label={`Scroll left ${category.name}`}
+            aria-label={`Scroll left ${displayName}`}
             className="w-9 h-9 sm:w-8 sm:h-8 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-[#1F2A2E] flex items-center justify-center transition-colors cursor-pointer shadow-sm active:scale-95"
           >
             <ChevronLeft className="w-4 h-4" />
@@ -75,7 +77,7 @@ function CategoryVideoRow({
           <button
             type="button"
             onClick={() => scroll('right')}
-            aria-label={`Scroll right ${category.name}`}
+            aria-label={`Scroll right ${displayName}`}
             className="w-9 h-9 sm:w-8 sm:h-8 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-[#1F2A2E] flex items-center justify-center transition-colors cursor-pointer shadow-sm active:scale-95"
           >
             <ChevronRight className="w-4 h-4" />
@@ -92,7 +94,7 @@ function CategoryVideoRow({
         >
           {videos.map((video) => (
             <div key={video.id} className="w-[260px] xs:w-[285px] sm:w-[320px] shrink-0 snap-start">
-              <VideoCard video={video} categoryName={category.name} />
+              <VideoCard video={video} categoryName={displayName} />
             </div>
           ))}
         </div>
@@ -215,7 +217,7 @@ export default function HomePage() {
                   <path d="M12 2L13.8 8.2L20 6.5L16.2 12L20 17.5L13.8 15.8L12 22L10.2 15.8L4 17.5L7.8 12L4 6.5L10.2 8.2L12 2Z" />
                 </svg>
                 <p className="text-xs sm:text-sm text-slate-200 font-medium leading-relaxed max-w-md">
-                  Gymnastics Competition Level (GCL). Video materi senam artistik menurut alat dan level, dengan checklist pemahaman pribadi.
+                  Gymnastics Competition Level (GCL). Learn the Skills. Progress the Level. Achieve Excellence.
                 </p>
               </motion.div>
 
@@ -271,7 +273,7 @@ export default function HomePage() {
               What is GCL?
             </h2>
             <p className="text-xs sm:text-sm text-[#52636A] mt-2 leading-relaxed">
-              Gymnastics Competition Level (GCL) is a digital learning platform for artistic gymnastics. Watch instructional videos organized by apparatus and level, then use a personal checklist to record what you understand and what needs another review.
+              Gymnastics Competition Level (GCL) is a digital learning and skill development platform designed for men&apos;s artistic gymnastics. It provides structured instructional videos organized by apparatus and competition level, guiding athletes and coaches through progressive skill development.
             </p>
           </motion.div>
 
@@ -295,9 +297,9 @@ export default function HomePage() {
                 />
               </div>
               <div className="p-6">
-                <h3 className="text-base font-black text-[#1F2A2E] mb-2">Technique Demonstrations</h3>
+                <h3 className="text-base font-black text-[#1F2A2E] mb-2">Progressive Skill Development</h3>
                 <p className="text-xs text-[#52636A] leading-relaxed">
-                  A structured video library showing proper movement mechanics, form, and landings. Each lesson includes difficulty levels and exercise durations.
+                  A structured learning system that guides athletes through progressive gymnastics skills, from basic techniques to advanced competition levels.
                 </p>
               </div>
             </motion.div>
@@ -321,9 +323,9 @@ export default function HomePage() {
                 />
               </div>
               <div className="p-6">
-                <h3 className="text-base font-black text-[#1F2A2E] mb-2">6 MAG Apparatus Events</h3>
+                <h3 className="text-base font-black text-[#1F2A2E] mb-2">Comprehensive 6 MAG Apparatus</h3>
                 <p className="text-xs text-[#52636A] leading-relaxed">
-                  Materials are systematically organized across 6 men&apos;s artistic gymnastics apparatuses: Floor Exercise, Pommel Horse, Vault, Still Rings, Parallel Bars, and Horizontal Bar.
+                  Integrated instructional video materials covering all six men&apos;s artistic gymnastics apparatus, organized by skill categories and competition levels.
                 </p>
               </div>
             </motion.div>
@@ -347,9 +349,9 @@ export default function HomePage() {
                 />
               </div>
               <div className="p-6">
-                <h3 className="text-base font-black text-[#1F2A2E] mb-2">Coach Guidance & Review</h3>
+                <h3 className="text-base font-black text-[#1F2A2E] mb-2">Performance Assessment &amp; Monitoring</h3>
                 <p className="text-xs text-[#52636A] leading-relaxed">
-                  Empowers coaches and athletes to review movement execution repeatedly with clear frame-by-frame clarity. Curriculum content can be managed via the admin panel.
+                  An interactive checklist system that enables athletes and coaches to assess skill mastery, monitor individual progress, and identify areas for improvement.
                 </p>
               </div>
             </motion.div>
@@ -361,7 +363,6 @@ export default function HomePage() {
       <ApparatusSection
         activeId={activeApparatus}
         onSelectApparatus={setActiveApparatus}
-        videos={videos}
       />
 
       {/* ── Section 04: How to Learn on GCL ── */}
@@ -388,10 +389,10 @@ export default function HomePage() {
             </div>
 
             <h2 className="text-2xl sm:text-4xl font-black text-white tracking-tight">
-              Learning with GCL
+              The GCL Skill Progression System
             </h2>
             <p className="text-xs sm:text-sm text-slate-300 mt-1.5 max-w-xl">
-              Four simple steps to start learning artistic gymnastics with this platform.
+              Four simple steps to explore, learn, and monitor your artistic gymnastics skill development through the GCL platform.
             </p>
           </motion.div>
 
@@ -400,26 +401,26 @@ export default function HomePage() {
               {
                 num: '01',
                 title: 'Choose an Apparatus',
-                desc: 'Browse the 6 men’s artistic gymnastics apparatus categories available on the homepage. Pick the event you want to learn.',
-                sub: 'Floor Exercise, Pommel Horse, Vault, etc.',
+                desc: "Explore the six Men's Artistic Gymnastics (MAG) apparatus available on the platform. Select the apparatus you want to study and discover its structured skill levels.",
+                sub: 'Floor Exercise, Pommel Horse, Still Rings, Vault, Parallel Bars, and Horizontal Bar.',
               },
               {
                 num: '02',
-                title: 'Watch Free Videos',
-                desc: 'Select episodes are labeled FREE and can be played directly without signing in. Look for the green badge to preview.',
-                sub: 'Instant access without signing in',
+                title: 'Explore Skill Videos',
+                desc: 'Watch instructional videos demonstrating gymnastics techniques, movement sequences, and skill progressions. Each video provides visual guidance to help you understand proper execution at every level.',
+                sub: 'Visual learning through structured skill demonstrations.',
               },
               {
                 num: '03',
-                title: 'Sign In for Full Access',
-                desc: 'Sign in with your Google account to unlock all lessons, progression drills, and full curriculum modules.',
-                sub: 'Full curriculum unlocked upon sign in',
+                title: 'Follow the Skill Progression',
+                desc: 'Learn and practice gymnastics skills according to their designated levels. Progress systematically from basic to advanced skills, using the learning materials as guidance throughout your training.',
+                sub: 'Structured learning from fundamental to advanced skills.',
               },
               {
                 num: '04',
-                title: 'Track Your Understanding',
-                desc: 'Use the checklist beside each video to record what you understand, flag points to review, and save your own notes.',
-                sub: 'Progress saved privately to your account',
+                title: 'Assess and Track Your Progress',
+                desc: 'Use the personal checklist to record your skill understanding and achievement. Monitor your progress, identify skills that need further practice, and review your learning development.',
+                sub: 'Track your achievements and monitor your skill progression.',
               },
             ].map((step, idx) => (
               <motion.div
@@ -478,7 +479,7 @@ export default function HomePage() {
                 Complete Learning Videos
               </h2>
               <p className="text-xs sm:text-sm text-[#52636A] mt-1">
-                Scroll horizontally to browse all instructional episodes across categories.
+                Scroll horizontally to browse all instructional videos across categories.
               </p>
             </div>
 
@@ -488,8 +489,8 @@ export default function HomePage() {
                 type="button"
                 onClick={() => setActiveFilter('all')}
                 className={`min-h-[38px] px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-colors cursor-pointer active:scale-95 ${activeFilter === 'all'
-                    ? 'bg-[#1F2A2E] text-white shadow-sm'
-                    : 'bg-white text-[#1F2A2E] hover:bg-slate-50 border border-slate-200 shadow-xs'
+                  ? 'bg-[#1F2A2E] text-white shadow-sm'
+                  : 'bg-white text-[#1F2A2E] hover:bg-slate-50 border border-slate-200 shadow-xs'
                   }`}
               >
                 All Categories
@@ -502,11 +503,11 @@ export default function HomePage() {
                     setActiveFilter(cat.id);
                   }}
                   className={`min-h-[38px] px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-colors cursor-pointer active:scale-95 ${activeFilter === cat.id
-                      ? 'bg-[#1F2A2E] text-white shadow-sm'
-                      : 'bg-white text-[#1F2A2E] hover:bg-slate-50 border border-slate-200 shadow-xs'
+                    ? 'bg-[#1F2A2E] text-white shadow-sm'
+                    : 'bg-white text-[#1F2A2E] hover:bg-slate-50 border border-slate-200 shadow-xs'
                     }`}
                 >
-                  {cat.name.split(' ')[0]}
+                  {englishCategoryName(cat.id, cat.name)}
                 </button>
               ))}
             </div>

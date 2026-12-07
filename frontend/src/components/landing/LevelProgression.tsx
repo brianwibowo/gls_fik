@@ -17,36 +17,36 @@ const LEVELS: LevelStep[] = [
     level: 'Level 1',
     label: 'Beginner / Fundamentals',
     description:
-      'Ready stance, secure body support, static balance, and foundational elements on apparatus.',
+      'Developing essential movement patterns, basic body positions, strength, flexibility, coordination, and balance as the foundation for artistic gymnastics.',
     color: '#22c55e',
     skills: [
-      'Starting position, body support, and balance (Single Leg, Tuck/L-Hang 2 sec)',
-      'Basic rolls (Forward & Backward Roll) and bridge',
-      'Box-assisted mount, rhythmic basic swing & controlled dismount',
+      'Basic body positions, support, and static balance.',
+      'Fundamental rolls, bridges, and introductory movements.',
+      'Basic apparatus skills, mounts, swings, and controlled dismounts.',
     ],
   },
   {
     level: 'Level 2',
-    label: 'Intermediate / Transition',
+    label: 'Intermediate / Skill Development',
     description:
-      'Core technical mastery emphasizing body tension, circle continuity, and dynamic approaches.',
+      'Enhancing technical proficiency through more complex movements, improved body control, continuous movement sequences, and progressive apparatus-specific skills.',
     color: '#eab308',
     skills: [
-      'Vertical handstand, cartwheel, round-off & tiger jump',
-      'Double leg circle 5x continuous & still rings inlocate',
-      'Glide to basic swing 3x, assisted pull-over & swing to handstand',
+      'Handstands, cartwheels, round-offs, and transitional skills.',
+      'Continuous circles, swings, and intermediate combinations.',
+      'Developing strength, stability, and controlled transitions.',
     ],
   },
   {
     level: 'Level 3',
     label: 'Advanced / Performance',
     description:
-      'Higher difficulty elements, rapid rotations, independent kip, and competition routines.',
+      'Mastering advanced gymnastics elements, complex combinations, dynamic movements, and competitive routines with a high level of technical precision and execution quality.',
     color: '#ef4444',
     skills: [
-      'Backward roll to handstand, press handstand & back handspring',
-      'Double leg circle 10x continuous & still rings support hold',
-      'Handspring vault, independent bar kip & forward swing with 180 turn',
+      'Advanced acrobatic elements and complex movement combinations.',
+      'High-difficulty swings, rotations, releases, and transitions.',
+      'Competitive routines, dismounts, and performance consistency.',
     ],
   },
 ];
@@ -78,10 +78,10 @@ export function LevelProgression() {
           </div>
 
           <h2 className="text-2xl sm:text-4xl font-black text-white tracking-tight">
-            Apparatus Learning Pathway
+            Gymnastics Skill Progression Pathway
           </h2>
-          <p className="text-xs sm:text-sm text-slate-300 mt-1.5 max-w-xl">
-            Each apparatus event is structured into 3 clear progression levels: beginner foundations, intermediate transitions, and advanced routines.
+          <p className="text-xs sm:text-sm text-slate-300 mt-1.5 max-w-2xl leading-relaxed">
+            Each apparatus is organized into three progressive skill levels, guiding athletes from fundamental movement patterns to advanced gymnastics techniques and competitive performance. Each level builds upon previously acquired skills to ensure systematic, measurable, and continuous skill development.
           </p>
         </motion.div>
 

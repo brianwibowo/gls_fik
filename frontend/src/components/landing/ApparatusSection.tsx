@@ -2,15 +2,10 @@
 
 import React, { useState, useRef } from 'react';
 import Image from 'next/image';
-import Link from 'next/link';
-import type { Video } from '@/lib/types';
 import {
   ChevronLeft,
   ChevronRight,
-  ShieldCheck,
-  Target,
   Layers,
-  ArrowUpRight,
 } from 'lucide-react';
 
 export interface ApparatusInfo {
@@ -36,7 +31,7 @@ export const APPARATUS_DATA: ApparatusInfo[] = [
     dimensions: 'Spring Floor 12 × 12 m',
     image: '/images/mag-floor.webp',
     imageAlt: 'Frederick Richard performing a floor exercise at the U.S. National Gymnastics Championships',
-    drillSummary: 'Acrobatic tumble passes, saltos, balance holds, and stick landings on the floor mat.',
+    drillSummary: 'Dynamic tumbling passes, acrobatic elements, balance, and controlled landings performed on the floor exercise mat.',
     keyDrills: [
       'Single Leg Balance, Forward Roll & Handstand (Level 1)',
       'Cartwheel, Bridge, Backward to Handstand & Round-off (Level 2)',
@@ -53,30 +48,13 @@ export const APPARATUS_DATA: ApparatusInfo[] = [
     dimensions: 'Height 1.15 m | 2 Pommels',
     image: '/images/mag-pommel.webp',
     imageAlt: 'Male gymnast balancing above the pommel horse during a FIG competition',
-    drillSummary: 'Continuous double leg circular rotations supported on hands over mushroom and pommels.',
+    drillSummary: 'Circular swings, scissor movements, flairs, and continuous body rotations performed with precision and rhythm on the pommel horse.',
     keyDrills: [
       'Double leg circle – 5 progressive reps (Level 1)',
       'Double leg circle – 5 continuous reps (Level 2)',
       'Double leg circle – 10 continuous reps (Level 3)',
     ],
     safetyTip: 'Perform systematic wrist conditioning and warm-ups before training circles.',
-    isPrimary: true,
-  },
-  {
-    id: 'cat-vt',
-    code: 'VT',
-    name: 'Vault (VT)',
-    categoryTag: "Men's Artistic Gymnastics (MAG)",
-    dimensions: 'Table Height 1.35 m (MAG)',
-    image: '/images/mag-vault.webp',
-    imageAlt: 'Jared Fry vaulting over the vault table at the Rocky Mountain Open',
-    drillSummary: '25-meter sprint acceleration, springboard entry, instant shoulder block, and stick landing.',
-    keyDrills: [
-      'Controlled Run, Hurdle, Take-off & Handstand to Flat Back (Level 1)',
-      'Board Contact, Hand Contact & Handstand Flat-back (Level 2)',
-      'Block, Flight phase & Handspring Vault (Level 3)',
-    ],
-    safetyTip: 'Calibrate springboard distance and spring count according to athlete weight and power.',
     isPrimary: true,
   },
   {
@@ -87,13 +65,30 @@ export const APPARATUS_DATA: ApparatusInfo[] = [
     dimensions: 'Height 2.8 m from floor',
     image: '/images/mag-rings.webp',
     imageAlt: 'Erich Upton holding an L-sit on still rings',
-    drillSummary: 'Static shoulder holds combined with controlled swings minimizing cable swing.',
+    drillSummary: 'Strength holds, swings, handstands, and controlled transitions demonstrating upper-body strength, stability, and precision on the rings.',
     keyDrills: [
       'Hang Position, Tuck Hang & Swing Forward-Backward (Level 1)',
       'Inverted Hang, Inlocate & Straight Jump Dismount (Level 2)',
       'Support Hold (Assisted by coach), Inlocate & Swing (Level 3)',
     ],
     safetyTip: 'Warm up rotator cuff and shoulder girdle muscles thoroughly before static holds.',
+    isPrimary: true,
+  },
+  {
+    id: 'cat-vt',
+    code: 'VT',
+    name: 'Vault (VT)',
+    categoryTag: "Men's Artistic Gymnastics (MAG)",
+    dimensions: 'Table Height 1.35 m (MAG)',
+    image: '/images/mag-vault.webp',
+    imageAlt: 'Jared Fry vaulting over the vault table at the Rocky Mountain Open',
+    drillSummary: 'Powerful approach runs, explosive take-offs, aerial rotations, and controlled landings performed over the vault table.',
+    keyDrills: [
+      'Controlled Run, Hurdle, Take-off & Handstand to Flat Back (Level 1)',
+      'Board Contact, Hand Contact & Handstand Flat-back (Level 2)',
+      'Block, Flight phase & Handspring Vault (Level 3)',
+    ],
+    safetyTip: 'Calibrate springboard distance and spring count according to athlete weight and power.',
     isPrimary: false,
   },
   {
@@ -104,7 +99,7 @@ export const APPARATUS_DATA: ApparatusInfo[] = [
     dimensions: 'Height 2.0 m | Length 3.5 m',
     image: '/images/mag-parallel.webp',
     imageAlt: 'Male gymnast performing on parallel bars at the Islamic Solidarity Games',
-    drillSummary: 'Combinations of swings, hand supports, under-bar skills, and controlled dismounts.',
+    drillSummary: 'Swing elements, support skills, handstands, and flight movements performed with strength, balance, and coordination on parallel bars.',
     keyDrills: [
       'Mount from box, Tuck Support & L-Sit 2 sec (Level 1)',
       'Upper arm support to straddle & Swing to handstand (Level 2)',
@@ -121,7 +116,7 @@ export const APPARATUS_DATA: ApparatusInfo[] = [
     dimensions: 'Height 2.8 m | Steel bar',
     image: '/images/mag-highbar.webp',
     imageAlt: 'Tai Gopaul performing a handstand on the horizontal bar',
-    drillSummary: 'Dynamic high-velocity swings, continuous giant circles, and dismount releases.',
+    drillSummary: 'Dynamic swings, release and catch elements, turns, and dismounts performed with fluidity, control, and precision on the horizontal bar.',
     keyDrills: [
       'Safe Mount, Tuck Hang & L-Hang 2 sec (Level 1)',
       'Pull over (Assisted by coach) & Glide to basic swing (Level 2)',
@@ -135,10 +130,9 @@ export const APPARATUS_DATA: ApparatusInfo[] = [
 interface ApparatusSectionProps {
   activeId: string;
   onSelectApparatus: (id: string) => void;
-  videos?: Video[];
 }
 
-export function ApparatusSection({ activeId, onSelectApparatus, videos = [] }: ApparatusSectionProps) {
+export function ApparatusSection({ activeId, onSelectApparatus }: ApparatusSectionProps) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const [showAllApparatus, setShowAllApparatus] = useState(false);
 
@@ -155,9 +149,6 @@ export function ApparatusSection({ activeId, onSelectApparatus, videos = [] }: A
       });
     }
   };
-
-  const selectedApparatus =
-    APPARATUS_DATA.find((item) => item.id === activeId) || APPARATUS_DATA[0];
 
   return (
     <section id="nomor-alat" className="py-16 border-b border-slate-200 bg-white scroll-mt-16 text-[#1F2A2E] relative overflow-hidden">
@@ -185,7 +176,7 @@ export function ApparatusSection({ activeId, onSelectApparatus, videos = [] }: A
               Featured Apparatus
             </h2>
             <p className="text-xs sm:text-sm text-[#52636A] mt-1.5 max-w-xl">
-              Focusing on the 3 core university curriculum events: Floor Exercise, Pommel Horse, and Vault.
+              Explore all six Men&apos;s Artistic Gymnastics (MAG) apparatus, featuring structured instructional videos and progressive skill levels for each event: Floor Exercise, Pommel Horse, Still Rings, Vault, Parallel Bars, and Horizontal Bar.
             </p>
           </div>
 
@@ -233,11 +224,10 @@ export function ApparatusSection({ activeId, onSelectApparatus, videos = [] }: A
                 type="button"
                 key={item.id}
                 onClick={() => onSelectApparatus(item.id)}
-                className={`w-[260px] xs:w-[285px] sm:w-[310px] shrink-0 snap-start text-left rounded-2xl border p-4 transition-all cursor-pointer flex flex-col justify-between active:scale-[0.99] ${
-                  isSelected
+                className={`w-[260px] xs:w-[285px] sm:w-[310px] shrink-0 snap-start text-left rounded-2xl border p-4 transition-all cursor-pointer flex flex-col justify-between active:scale-[0.99] ${isSelected
                     ? 'bg-white border-2 border-[#1F2A2E] ring-4 ring-[#C1FF72]/50 shadow-md'
                     : 'bg-white border-slate-200 hover:border-slate-400 shadow-sm'
-                }`}
+                  }`}
               >
                 <div>
                   <div className="relative aspect-[3/2] w-full rounded-xl overflow-hidden bg-slate-100 mb-3.5 shadow-inner">
@@ -263,73 +253,12 @@ export function ApparatusSection({ activeId, onSelectApparatus, videos = [] }: A
                   </p>
                 </div>
 
-                <p className="text-xs text-[#52636A] mt-3 line-clamp-2 leading-relaxed">
+                <p className="text-xs text-[#52636A] mt-3 leading-relaxed">
                   {item.drillSummary}
                 </p>
               </button>
             );
           })}
-        </div>
-
-        {/* Active apparatus coaching card */}
-        <div className="mt-8 p-4 sm:p-6 lg:p-8 rounded-3xl bg-[#F4F8FA] border border-slate-200/90 shadow-sm">
-          <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-5 sm:gap-6">
-            {/* Left: Specs & Drills */}
-            <div className="flex-1 space-y-3.5 sm:space-y-4">
-              <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
-                <span className="px-3 py-1 rounded-full bg-[#C1FF72] font-black text-xs text-[#1F2A2E] shadow-sm border border-[#a8ed4b]">
-                  {selectedApparatus.code}
-                </span>
-                <h3 className="text-lg sm:text-xl font-black text-[#1F2A2E]">
-                  Training Guide: {selectedApparatus.name}
-                </h3>
-                <span className="text-xs text-[#1F2A2E] font-bold bg-white border border-slate-200 px-3 py-1 rounded-lg">
-                  {selectedApparatus.dimensions}
-                </span>
-              </div>
-
-              {/* Key drills */}
-              <div className="space-y-2 pt-1">
-                <p className="text-xs font-black text-[#1F2A2E] uppercase tracking-wider flex items-center gap-2">
-                  <Target className="w-4 h-4 text-emerald-700" />
-                  <span>Key Technique Drills:</span>
-                </p>
-                <ul className="space-y-1.5 text-xs sm:text-sm text-[#1F2A2E]">
-                  {selectedApparatus.keyDrills.map((drill, idx) => (
-                    <li key={idx} className="flex items-start gap-2.5">
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#C1FF72] mt-1.5 shrink-0 border border-slate-600" />
-                      <span>{drill}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              {/* Safety note */}
-              <div className="flex items-start gap-3 p-3.5 sm:p-4 rounded-2xl bg-amber-50/80 border border-amber-200 text-xs text-amber-950">
-                <ShieldCheck className="w-5 h-5 text-amber-700 shrink-0 mt-0.5" />
-                <div>
-                  <strong className="text-amber-900 block font-bold mb-0.5">Safety Protocol:</strong>
-                  <span>{selectedApparatus.safetyTip}</span>
-                </div>
-              </div>
-            </div>
-
-            {/* Right: Direct Watch Video button */}
-            <div className="w-full lg:w-64 shrink-0 flex flex-col justify-center pt-2 lg:pt-0">
-              {(() => {
-                const firstVid = videos.find((v) => v.categoryId === selectedApparatus.id);
-                return (
-                  <Link
-                    href={firstVid ? `/watch/${firstVid.id}` : `#section-${selectedApparatus.id}`}
-                    className="w-full min-h-[48px] inline-flex items-center justify-center gap-2 px-6 py-3.5 sm:py-4 rounded-full bg-[#C1FF72] hover:bg-[#b0f555] text-[#1F2A2E] font-black text-sm transition-all cursor-pointer shadow-md hover:scale-[1.02] active:scale-95 border border-[#a8ed4b]"
-                  >
-                    <span>Watch {selectedApparatus.code} Videos</span>
-                    <ArrowUpRight className="w-4 h-4 stroke-[2.5]" />
-                  </Link>
-                );
-              })()}
-            </div>
-          </div>
         </div>
       </div>
     </section>

@@ -17,7 +17,7 @@ import {
   X,
 } from 'lucide-react';
 
-const PRIMARY_IDS = ['cat-fx', 'cat-ph', 'cat-vt'];
+const PRIMARY_IDS = ['cat-fx', 'cat-ph', 'cat-sr'];
 
 export function Navbar() {
   const pathname = usePathname();
@@ -89,7 +89,7 @@ export function Navbar() {
     const items = [
       { id: 'cat-fx', label: 'Floor Exercise' },
       { id: 'cat-ph', label: 'Pommel Horse' },
-      { id: 'cat-vt', label: 'Vault' },
+      { id: 'cat-sr', label: 'Still Rings' },
     ];
     return items.map((item) => {
       const firstVid = getFirstVideoForCategory(item.id);

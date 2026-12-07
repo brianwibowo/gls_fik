@@ -126,10 +126,19 @@ function WatchContent({ videoId }: { videoId: string }) {
           <VideoPlayer key={`${video.id}:${user?.id || 'guest'}`} video={video} onLogin={() => setShowLogin(true)} />
 
           <div className="mt-5 grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
-            <section aria-labelledby="video-description-title" className="min-w-0">
-              <h2 id="video-description-title" className="text-base font-bold">Tentang materi</h2>
-              <p className="mt-3 whitespace-pre-line text-sm leading-7 text-slate-300">{video.description || 'Deskripsi materi belum ditambahkan.'}</p>
-            </section>
+            <div className="min-w-0 space-y-6">
+              <section aria-labelledby="video-description-title">
+                <h2 id="video-description-title" className="text-base font-bold tracking-wide">DIFFICULTY</h2>
+                <p className="mt-3 whitespace-pre-line text-sm leading-7 text-slate-300">{video.description || 'Deskripsi materi belum ditambahkan.'}</p>
+              </section>
+
+              <section aria-labelledby="video-execution-title" className="border-t border-white/10 pt-5">
+                <h2 id="video-execution-title" className="text-base font-bold tracking-wide">EXECUTION</h2>
+                <p className="mt-3 whitespace-pre-line text-sm leading-7 text-slate-400">
+                  Execution criteria have not been added yet.
+                </p>
+              </section>
+            </div>
             <nav aria-label="Video lain pada alat ini" className="min-w-0">
               <h2 className="mb-3 text-base font-bold">Materi {category?.name || 'lainnya'}</h2>
               <div className="space-y-2">
