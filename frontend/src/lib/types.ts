@@ -24,6 +24,7 @@ export interface Video {
   categoryId: string;
   title: string;
   description: string;
+  execution?: string;
   driveFileId: string; // Google Drive file ID for embed
   driveLink: string;   // Full shareable link
   thumbnail: string;
@@ -66,4 +67,47 @@ export interface VideoPlayback {
 export interface AuthSession {
   user: Omit<User, 'password'>;
   loginAt: string;
+}
+
+export type ReportItemStatus = 'pending' | 'understood';
+
+export interface AthleteReportItem {
+  id: string;
+  name: string;
+  status: ReportItemStatus;
+  note: string;
+}
+
+export interface AthleteReport {
+  id: string;
+  userId: string;
+  coachName: string;
+  videoId: string;
+  videoTitle: string;
+  videoLevel: string;
+  categoryId: string;
+  categoryName: string;
+  athleteName: string;
+  club: string;
+  region: string;
+  totalCount: number;
+  masteredCount: number;
+  unmasteredCount: number;
+  percentage: number;
+  items: AthleteReportItem[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface AthleteReportInput {
+  athleteName: string;
+  club: string;
+  region: string;
+  items: AthleteReportItem[];
+}
+
+export interface VideoReportsResponse {
+  reports: AthleteReport[];
+  recentClubs: string[];
+  recentRegions: string[];
 }

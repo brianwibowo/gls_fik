@@ -36,7 +36,12 @@ func SeedData(db *gorm.DB) {
 	}); err != nil {
 		log.Fatalf("Gagal menyiapkan kurikulum awal: %v", err)
 	}
+	var techCount int64
+	if err := db.Model(&model.Technique{}).Count(&techCount).Error; err == nil && techCount == 0 {
+		seedTechniques(db)
+	}
 	seedVideoChecklists(db)
+	seedVideoExecutions(db)
 }
 
 func seedCategories(db *gorm.DB) {

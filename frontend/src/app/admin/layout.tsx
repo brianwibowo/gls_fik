@@ -7,6 +7,7 @@ import { useAuth } from '@/lib/auth';
 import {
   Video,
   Users,
+  ClipboardList,
   LogOut,
   ExternalLink,
   Menu,
@@ -56,6 +57,12 @@ export default function AdminLayout({
       href: '/admin',
       icon: Video,
       isActive: pathname === '/admin' || pathname.startsWith('/admin/videos') || pathname.startsWith('/admin/categories'),
+    },
+    {
+      name: 'Report Atlet',
+      href: '/admin/reports',
+      icon: ClipboardList,
+      isActive: pathname.startsWith('/admin/reports'),
     },
     {
       name: 'Users & Roles',

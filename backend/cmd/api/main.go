@@ -72,6 +72,10 @@ func main() {
 		authGroup.GET("/videos/:id/tracker", handler.GetPersonalVideoTracker)
 		authGroup.PUT("/videos/:id/tracker/items/:itemId", handler.UpdatePersonalVideoItem)
 		authGroup.PUT("/videos/:id/tracker/note", handler.UpdatePersonalVideoNote)
+		authGroup.GET("/videos/:id/reports", handler.GetVideoAthleteReports)
+		authGroup.POST("/videos/:id/reports", handler.CreateAthleteReport)
+		authGroup.PUT("/reports/:id", handler.UpdateAthleteReport)
+		authGroup.DELETE("/reports/:id", handler.DeleteAthleteReport)
 	}
 
 	// Coach or Admin Routes (Evaluations & feedback)
@@ -98,6 +102,9 @@ func main() {
 		adminGroup.POST("/users", handler.CreateUser)
 		adminGroup.PUT("/users/:id", handler.UpdateUser)
 		adminGroup.DELETE("/users/:id", handler.DeleteUser)
+
+		// Athlete Reports Recap
+		adminGroup.GET("/admin/reports", handler.GetAdminAthleteReports)
 	}
 
 	port := os.Getenv("PORT")

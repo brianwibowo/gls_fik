@@ -52,6 +52,8 @@ func MigrateDatabase(db *gorm.DB) {
 		&model.VideoChecklistItem{},
 		&model.PersonalVideoProgress{},
 		&model.PersonalVideoNote{},
+		&model.AthleteReport{},
+		&model.AthleteReportItem{},
 	)
 	if err != nil {
 		log.Fatalf("Gagal auto-migrate tabel: %v", err)

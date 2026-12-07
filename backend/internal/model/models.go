@@ -41,6 +41,7 @@ type Video struct {
 	CategoryID           string               `gorm:"type:varchar(64);index;not null" json:"categoryId"`
 	Title                string               `gorm:"type:varchar(255);not null" json:"title"`
 	Description          string               `gorm:"type:text" json:"description"`
+	Execution            string               `gorm:"type:text" json:"execution"`
 	DriveFileID          string               `gorm:"type:varchar(128)" json:"driveFileId"`
 	DriveLink            string               `gorm:"type:text" json:"driveLink"`
 	Thumbnail            string               `gorm:"type:text" json:"thumbnail"`
@@ -113,4 +114,33 @@ type PersonalVideoNote struct {
 	Note      string    `gorm:"type:text" json:"note"`
 	CreatedAt time.Time `json:"-"`
 	UpdatedAt time.Time `json:"-"`
+}
+
+// AthleteReport stores a submitted skill mastery assessment for an athlete on a video/level
+type AthleteReport struct {
+	ID              string              `gorm:"primaryKey;type:varchar(64)" json:"id"`
+	UserID          string              `gorm:"type:varchar(64);index;not null" json:"userId"`
+	CoachName       string              `gorm:"type:varchar(128);not null" json:"coachName"`
+	VideoID         string              `gorm:"type:varchar(64);index;not null" json:"videoId"`
+	CategoryID      string              `gorm:"type:varchar(64);index;not null" json:"categoryId"`
+	AthleteName     string              `gorm:"type:varchar(128);index;not null" json:"athleteName"`
+	Club            string              `gorm:"type:varchar(128);index;not null" json:"club"`
+	Region          string              `gorm:"type:varchar(128);index;not null" json:"region"`
+	TotalCount      int                 `gorm:"not null;default:0" json:"totalCount"`
+	MasteredCount   int                 `gorm:"not null;default:0" json:"masteredCount"`
+	UnmasteredCount int                 `gorm:"not null;default:0" json:"unmasteredCount"`
+	Percentage      float64             `gorm:"not null;default:0" json:"percentage"`
+	Items           []AthleteReportItem `gorm:"foreignKey:ReportID;constraint:OnDelete:CASCADE" json:"items"`
+	CreatedAt       time.Time           `json:"createdAt"`
+	UpdatedAt       time.Time           `json:"updatedAt"`
+}
+
+// AthleteReportItem stores each checklist item status and note inside an AthleteReport
+type AthleteReportItem struct {
+	ReportID string `gorm:"primaryKey;type:varchar(64)" json:"-"`
+	ItemID   string `gorm:"primaryKey;type:varchar(64)" json:"id"`
+	Name     string `gorm:"type:varchar(500);not null" json:"name"`
+	Status   string `gorm:"type:varchar(16);not null;default:'pending';check:status IN ('pending','understood')" json:"status"`
+	Note     string `gorm:"type:text" json:"note"`
+	Order    int    `gorm:"not null;default:0" json:"-"`
 }

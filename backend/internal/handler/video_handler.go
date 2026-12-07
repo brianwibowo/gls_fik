@@ -139,6 +139,7 @@ type videoRequest struct {
 	CategoryID     string                      `json:"categoryId"`
 	Title          string                      `json:"title"`
 	Description    string                      `json:"description"`
+	Execution      string                      `json:"execution"`
 	DriveFileID    string                      `json:"driveFileId"`
 	DriveLink      string                      `json:"driveLink"`
 	Duration       string                      `json:"duration"`
@@ -170,6 +171,9 @@ func (req videoRequest) validate() string {
 	if utf8.RuneCountInString(req.Description) > 20000 {
 		return "Deskripsi maksimal 20000 karakter"
 	}
+	if utf8.RuneCountInString(req.Execution) > 20000 {
+		return "Execution maksimal 20000 karakter"
+	}
 	if req.ChecklistItems != nil {
 		if len(*req.ChecklistItems) > 100 {
 			return "Checklist maksimal 100 item"
@@ -194,6 +198,7 @@ func (req videoRequest) apply(video *model.Video) {
 	video.CategoryID = req.CategoryID
 	video.Title = strings.TrimSpace(req.Title)
 	video.Description = req.Description
+	video.Execution = req.Execution
 	video.DriveFileID = req.DriveFileID
 	video.DriveLink = req.DriveLink
 	video.Thumbnail = ""

@@ -11,6 +11,7 @@ import { VideoThumbnail } from '@/components/VideoThumbnail';
 import { VideoCard } from '@/components/VideoCard';
 import { useAuth } from '@/lib/auth';
 import { ApiError, apiGetCategories, apiGetVideoById, apiGetVideoPlayback, apiGetVideos } from '@/lib/api';
+import { parseExecutionPoints } from '@/lib/execution';
 import type { Category, Video, VideoPlayback } from '@/lib/types';
 
 const actionClass = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#c1ff72] px-4 py-2.5 text-sm font-bold text-[#1f2a2e] hover:bg-[#afe963] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#c1ff72]';
@@ -38,7 +39,7 @@ function VideoPlayer({ video, onLogin }: { video: Video; onLogin: () => void }) 
     <section aria-label="Video memerlukan login" className="flex min-h-72 flex-col items-center justify-center gap-4 rounded-2xl border border-white/15 bg-[#141b1e] px-6 py-12 text-center sm:aspect-video">
       <Lock className="h-7 w-7 text-[#c1ff72]" aria-hidden="true" />
       <h2 className="text-xl font-bold">Masuk untuk menonton materi ini</h2>
-      <p className="max-w-md text-sm leading-relaxed text-slate-300">Semua video dan checklist belajar pribadi tersedia setelah kamu masuk.</p>
+      <p className="max-w-md text-sm leading-relaxed text-slate-300">Semua video dan checklist penguasaan keterampilan pribadi tersedia setelah kamu masuk.</p>
       <button type="button" onClick={onLogin} className={actionClass}>Masuk ke akun GCL</button>
     </section>
   );
@@ -134,9 +135,47 @@ function WatchContent({ videoId }: { videoId: string }) {
 
               <section aria-labelledby="video-execution-title" className="border-t border-white/10 pt-5">
                 <h2 id="video-execution-title" className="text-base font-bold tracking-wide">EXECUTION</h2>
-                <p className="mt-3 whitespace-pre-line text-sm leading-7 text-slate-400">
-                  Execution criteria have not been added yet.
-                </p>
+                {(() => {
+                  const executionPoints = parseExecutionPoints(video.execution);
+                  if (executionPoints.length === 0) {
+                    return (
+                      <p className="mt-3 text-sm leading-7 text-slate-400">
+                        Belum ada poin penilaian execution.
+                      </p>
+                    );
+                  }
+                  const totalPoints = executionPoints.reduce((sum, item) => {
+                    const match = item.point.replace(',', '.').match(/-?\d+(?:\.\d+)?/);
+                    return sum + (match ? Number(match[0]) : 0);
+                  }, 0);
+                  return (
+                    <div className="mt-3 overflow-hidden rounded-xl border border-white/10 bg-[#111315]">
+                      <ol className="divide-y divide-white/10">
+                        {executionPoints.map((item, idx) => (
+                          <li key={`${idx}-${item.criteria}`} className="flex items-start justify-between gap-4 px-4 py-3 text-sm">
+                            <div className="flex min-w-0 items-start gap-2.5 text-slate-200">
+                              <span className="shrink-0 font-semibold text-slate-400 tabular-nums">{idx + 1}.</span>
+                              <span className="leading-relaxed">{item.criteria}</span>
+                            </div>
+                            {item.point && (
+                              <span className="shrink-0 rounded-lg border border-[#c1ff72]/30 bg-[#c1ff72]/10 px-2.5 py-0.5 text-xs font-bold text-[#c1ff72] tabular-nums">
+                                {item.point}
+                              </span>
+                            )}
+                          </li>
+                        ))}
+                      </ol>
+                      {totalPoints > 0 && (
+                        <div className="flex items-center justify-between border-t border-white/10 bg-white/[0.03] px-4 py-2.5 text-xs font-bold">
+                          <span className="tracking-wide text-slate-300">TOTAL</span>
+                          <span className="text-[#c1ff72] tabular-nums">
+                            {totalPoints.toFixed(2).replace('.', ',')} Point
+                          </span>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })()}
               </section>
             </div>
             <nav aria-label="Video lain pada alat ini" className="min-w-0">
@@ -153,16 +192,16 @@ function WatchContent({ videoId }: { videoId: string }) {
           <div className="mt-10 border-t border-white/15 pt-8"><LearningTracker videoId={video.id} onLogin={() => setShowLogin(true)} /></div>
 
           {relatedLessons.length > 0 && (
-            <section aria-labelledby="related-learning-title" className="mt-10 rounded-2xl bg-[#f7f5ee] p-5 text-[#1f2a2e] sm:p-6">
+            <section aria-labelledby="related-learning-title" className="mt-10 rounded-[22px] border border-white/12 bg-[#111315] p-5 text-white sm:p-6">
               <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
                 <div>
-                  <h2 id="related-learning-title" className="text-xl font-bold tracking-tight">Lanjutkan belajar</h2>
-                  <p className="mt-2 text-sm leading-relaxed text-[#52636a]">Pilih materi GCL lain untuk sesi belajarmu berikutnya.</p>
+                  <h2 id="related-learning-title" className="text-xl font-bold tracking-tight text-white">Lanjutkan belajar</h2>
+                  <p className="mt-1.5 text-sm leading-relaxed text-zinc-400">Pilih materi GCL lain untuk sesi belajarmu berikutnya.</p>
                 </div>
-                <Link href="/#katalog-video" className="inline-flex min-h-11 items-center rounded-lg border border-[#7b8583] bg-white px-4 py-2 text-sm font-semibold hover:bg-[#eceee5] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1f2a2e]">Lihat semua video</Link>
+                <Link href="/#katalog-video" className="inline-flex min-h-11 items-center rounded-xl border border-white/15 bg-[#181b1f] px-4 py-2 text-sm font-semibold text-zinc-200 transition-colors hover:bg-[#22262c] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#c1ff72]">Lihat semua video</Link>
               </div>
               <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                {relatedLessons.map(lesson => <VideoCard key={lesson.video.id} video={lesson.video} categoryName={lesson.categoryName} />)}
+                {relatedLessons.map(lesson => <VideoCard key={lesson.video.id} video={lesson.video} categoryName={lesson.categoryName} dark />)}
               </div>
             </section>
           )}

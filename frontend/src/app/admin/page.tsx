@@ -8,13 +8,25 @@ import { Plus, Pencil, Trash2, X, Eye, ChevronDown, ChevronUp, Info, Clock } fro
 import { apiCreateCategory, apiCreateVideo, apiDeleteCategory, apiDeleteVideo, apiGetCategories, apiGetVideos, apiUpdateCategory, apiUpdateVideo } from '@/lib/api';
 import { extractDriveFileId } from '@/lib/utils';
 import { videoLevelLabel } from '@/lib/video-level';
+import { parseExecutionPoints, serializeExecutionPoints, type ExecutionPoint } from '@/lib/execution';
 import { prepareCategoryCover } from '@/lib/category-cover';
 import { CategoryCover } from '@/components/CategoryCover';
 import { VideoThumbnail } from '@/components/VideoThumbnail';
 import type { Category, Video } from '@/lib/types';
 import styles from './page.module.css';
 
-const emptyEpisode = { categoryId: '', title: '', description: '', driveLink: '', duration: '', level: 'Level 1', episodeNum: 1, isFree: false, checklistText: '' };
+const emptyEpisode = {
+  categoryId: '',
+  title: '',
+  description: '',
+  executionPoints: [{ criteria: '', point: '' }] as ExecutionPoint[],
+  driveLink: '',
+  duration: '',
+  level: 'Level 1',
+  episodeNum: 1,
+  isFree: false,
+  checklistText: '',
+};
 type EpisodeForm = typeof emptyEpisode;
 type CategoryForm = { id: string | null; name: string; description: string; thumbnail: string; coverData?: string };
 
@@ -88,7 +100,19 @@ function AdminVideoManagement() {
   }, [params, categories, addEpisode]);
 
   function editEpisode(video: Video) {
-    const form = { categoryId: video.categoryId, title: video.title, description: video.description, driveLink: video.driveLink || video.driveFileId, duration: video.duration, level: videoLevelLabel(video.level), episodeNum: video.episodeNum, isFree: video.isFree, checklistText: (video.checklistItems || []).map(item => item.name).join('\n') };
+    const parsedExec = parseExecutionPoints(video.execution);
+    const form = {
+      categoryId: video.categoryId,
+      title: video.title,
+      description: video.description,
+      executionPoints: parsedExec.length > 0 ? parsedExec : [{ criteria: '', point: '' }],
+      driveLink: video.driveLink || video.driveFileId,
+      duration: video.duration,
+      level: videoLevelLabel(video.level),
+      episodeNum: video.episodeNum,
+      isFree: video.isFree,
+      checklistText: (video.checklistItems || []).map(item => item.name).join('\n'),
+    };
     setEpisodeForm(form); setInitialEpisode(JSON.stringify(form)); setEditingEpisode(video); setEpisodeError(''); setPreviewPlayer(false); setShowAccessHelp(false);
   }
   function openCategory(category?: Category) {
@@ -136,7 +160,14 @@ function AdminVideoManagement() {
     setEpisodeError('');
     const driveFileId = extractDriveFileId(episodeForm.driveLink.trim());
     if (!/^[a-zA-Z0-9_-]{10,}$/.test(driveFileId)) { setEpisodeError('Masukkan tautan atau ID video Google Drive yang valid.'); return; }
-    if (!episodeForm.title.trim() || !episodeForm.description.trim()) { setEpisodeError('Judul dan deskripsi wajib diisi sesuai isi video.'); return; }
+    if (!episodeForm.title.trim() || !episodeForm.description.trim()) { setEpisodeError('Judul dan Difficulty (deskripsi materi) wajib diisi.'); return; }
+    const cleanedExecution = episodeForm.executionPoints
+      .map(item => ({ criteria: item.criteria.trim(), point: item.point.trim() }))
+      .filter(item => item.criteria || item.point);
+    if (cleanedExecution.length === 0 || cleanedExecution.some(item => !item.criteria || !item.point)) {
+      setEpisodeError('Execution wajib memiliki minimal 1 poin penilaian, dan setiap poin wajib diisi kriteria serta nilainya.');
+      return;
+    }
     if (!/^\d{1,3}:[0-5]\d(:[0-5]\d)?$/.test(episodeForm.duration.trim())) { setEpisodeError('Isi durasi dalam format menit:detik, misalnya 04:30, atau jam:menit:detik.'); return; }
     if (videos.some(video => video.id !== editingEpisode?.id && video.categoryId === episodeForm.categoryId && video.episodeNum === episodeForm.episodeNum)) { setEpisodeError('Nomor episode sudah dipakai dalam kategori ini. Pilih nomor lain.'); return; }
     const names = episodeForm.checklistText.split('\n').map(name => name.trim()).filter(Boolean);
@@ -146,7 +177,7 @@ function AdminVideoManagement() {
       const index = items.findIndex(item => item.name.trim() === name);
       return index < 0 ? { id: '', name } : items.splice(index, 1)[0];
     });
-    const payload = { ...episodeForm, title: episodeForm.title.trim(), description: episodeForm.description.trim(), duration: episodeForm.duration.trim(), driveFileId, driveLink: `https://drive.google.com/file/d/${driveFileId}/view`, thumbnail: '', checklistItems };
+    const payload = { ...episodeForm, title: episodeForm.title.trim(), description: episodeForm.description.trim(), execution: serializeExecutionPoints(cleanedExecution), duration: episodeForm.duration.trim(), driveFileId, driveLink: `https://drive.google.com/file/d/${driveFileId}/view`, thumbnail: '', checklistItems };
     setBusy(true);
     try {
       const saved = editingEpisode ? await apiUpdateVideo(editingEpisode.id, payload) : await apiCreateVideo(payload);
@@ -260,7 +291,60 @@ function AdminVideoManagement() {
                 <select id="episode-access" value={episodeForm.isFree ? 'free' : 'members'} onChange={event => changeEpisode('isFree', event.target.value === 'free')}><option value="free">Gratis</option><option value="members">Khusus anggota</option></select>
               </div>
             </div>
-            <label htmlFor="episode-description">Deskripsi video<textarea id="episode-description" required rows={4} maxLength={20000} value={episodeForm.description} onChange={event => changeEpisode('description', event.target.value)} /></label>
+            <label htmlFor="episode-description">Difficulty (Deskripsi materi)<textarea id="episode-description" required rows={4} maxLength={20000} value={episodeForm.description} onChange={event => changeEpisode('description', event.target.value)} /></label>
+            <div className={styles.executionGroup}>
+              <div className={styles.executionHeader}>
+                <span className={styles.executionTitle}>Execution (Daftar Poin Penilaian)</span>
+                <button
+                  type="button"
+                  className={styles.secondary}
+                  onClick={() => changeEpisode('executionPoints', [...episodeForm.executionPoints, { criteria: '', point: '' }])}
+                >
+                  <Plus size={15} />Tambah poin
+                </button>
+              </div>
+              <div className={styles.executionList}>
+                {episodeForm.executionPoints.map((row, idx) => (
+                  <div key={idx} className={styles.executionRow}>
+                    <span className={styles.executionIndex}>{idx + 1}.</span>
+                    <input
+                      type="text"
+                      required
+                      aria-label={`Kriteria poin execution ${idx + 1}`}
+                      placeholder="Kriteria penilaian (mis. Sikap badan / pendaratan)"
+                      value={row.criteria}
+                      onChange={event => {
+                        const next = episodeForm.executionPoints.map((item, i) => i === idx ? { ...item, criteria: event.target.value } : item);
+                        changeEpisode('executionPoints', next);
+                      }}
+                    />
+                    <input
+                      type="text"
+                      required
+                      aria-label={`Nilai point execution ${idx + 1}`}
+                      placeholder="Point (mis. 0,10)"
+                      value={row.point}
+                      onChange={event => {
+                        const next = episodeForm.executionPoints.map((item, i) => i === idx ? { ...item, point: event.target.value } : item);
+                        changeEpisode('executionPoints', next);
+                      }}
+                      className={styles.executionPointInput}
+                    />
+                    {episodeForm.executionPoints.length > 1 && (
+                      <button
+                        type="button"
+                        className={`${styles.iconButton} ${styles.danger}`}
+                        aria-label={`Hapus poin execution ${idx + 1}`}
+                        onClick={() => changeEpisode('executionPoints', episodeForm.executionPoints.filter((_, i) => i !== idx))}
+                      >
+                        <Trash2 size={15} />
+                      </button>
+                    )}
+                  </div>
+                ))}
+              </div>
+              <p className={styles.hint}>Wajib diisi minimal 1 poin penilaian beserta nilai point-nya.</p>
+            </div>
             <label htmlFor="episode-checklist">Checklist materi <span className={styles.optional}>(opsional)</span><textarea id="episode-checklist" rows={5} value={episodeForm.checklistText} onChange={event => changeEpisode('checklistText', event.target.value)} aria-describedby="checklist-help" /></label><p id="checklist-help" className={styles.hint}>Satu poin per baris, maksimal 100 poin. Poin dengan teks yang sama mempertahankan progres pengguna, termasuk setelah diurutkan ulang. Mengubah teks membuat poin baru.</p>
           </fieldset>
           <aside className={styles.preview} aria-label="Pratinjau episode"><h3>Pratinjau episode</h3><div className={styles.tabs}><button type="button" aria-pressed={!previewPlayer} onClick={() => setPreviewPlayer(false)}>Kartu video</button><button type="button" aria-pressed={previewPlayer} onClick={() => setPreviewPlayer(true)}>Uji putar</button></div>
@@ -268,7 +352,7 @@ function AdminVideoManagement() {
             <div className={styles.previewContent}><p className={styles.metadata}>{selectedCategory?.name}<span>{episodeForm.isFree ? 'Gratis' : 'Khusus anggota'}</span></p><h3>{episodeForm.title.trim() || 'Judul episode'}</h3><p>{episodeForm.description.trim() || 'Deskripsi video akan tampil di sini.'}</p><p className={styles.metadata}><Clock size={15} />{episodeForm.duration || 'Durasi belum diisi'}</p></div>
           </aside>
         </div>
-        <footer className={styles.modalFooter}>{episodeError && <div role="alert" className={styles.error}>{episodeError}</div>}<p>{busy ? 'Sedang menyimpan ke server…' : 'Perubahan disimpan setelah menekan tombol simpan.'}</p><button type="button" disabled={busy} className={styles.secondary} onClick={() => { if (confirm('Kembalikan seluruh isian ke nilai saat formulir dibuka?')) { setEpisodeForm(JSON.parse(initialEpisode)); setEpisodeError(''); } }}>Atur ulang</button><button type="button" disabled={busy} className={styles.secondary} onClick={closeEpisode}>Batal</button><button type="submit" disabled={busy} className={styles.primary}>{busy ? 'Menyimpan…' : editingEpisode ? 'Simpan perubahan' : 'Simpan episode'}</button></footer>
+        <footer className={styles.modalFooter}>{episodeError && <div role="alert" className={styles.error}>{episodeError}</div>}<p>{busy ? 'Sedang menyimpan ke server…' : 'Perubahan disimpan setelah menekan tombol simpan.'}</p><button type="button" disabled={busy} className={styles.secondary} onClick={closeEpisode}>Batal</button><button type="submit" disabled={busy} className={styles.primary}>{busy ? 'Menyimpan…' : editingEpisode ? 'Simpan perubahan' : 'Simpan episode'}</button></footer>
       </form>
     </Modal>}
   </div>;

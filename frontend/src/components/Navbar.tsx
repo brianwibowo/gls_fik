@@ -115,6 +115,32 @@ export function Navbar() {
       });
   }, [categories, getFirstVideoForCategory]);
 
+  // Build ordered apparatus dropdown items (FX, PH, SR, VT, PB, HB + any extra DB categories)
+  const apparatusMenuItems = useMemo(() => {
+    const baseItems = APPARATUS_DATA.map((item) => {
+      const firstVid = getFirstVideoForCategory(item.id);
+      return {
+        id: item.id,
+        code: item.code,
+        label: item.name.split('(')[0].trim(),
+        href: firstVid ? `/watch/${firstVid.id}` : `/#katalog-video`,
+      };
+    });
+    const knownIds = new Set(baseItems.map((item) => item.id));
+    const customItems = categories
+      .filter((c) => !knownIds.has(c.id))
+      .map((c) => {
+        const firstVid = getFirstVideoForCategory(c.id);
+        return {
+          id: c.id,
+          code: 'MAG',
+          label: c.name,
+          href: firstVid ? `/watch/${firstVid.id}` : `/#katalog-video`,
+        };
+      });
+    return [...baseItems, ...customItems];
+  }, [categories, getFirstVideoForCategory]);
+
   const isSolid = !isHome || scrolled || menuOpen;
 
   const headerClass = isHome
@@ -126,14 +152,14 @@ export function Navbar() {
     : 'sticky top-0 z-50 bg-[#c1ff72] border-b border-[#a8ed4b] shadow-md text-[#1f2a2e]';
 
   const linkClass = (active?: boolean) =>
-    `text-sm font-bold transition-colors relative rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 ${isSolid ? 'focus-visible:outline-[#1f2a2e]' : 'focus-visible:outline-[#c1ff72]'} ${
+    `text-[13px] font-bold px-2.5 py-1.5 rounded-lg transition-colors relative focus-visible:outline-2 focus-visible:outline-offset-2 ${isSolid ? 'focus-visible:outline-[#1f2a2e]' : 'focus-visible:outline-[#c1ff72]'} ${
       active
         ? isSolid
-          ? 'text-[#1f2a2e]'
-          : 'text-white'
+          ? 'text-[#1f2a2e] bg-black/8'
+          : 'text-white bg-white/12'
         : isSolid
-          ? 'text-[#1f2a2e]/80 hover:text-[#1f2a2e]'
-          : 'text-slate-300 hover:text-white'
+          ? 'text-[#1f2a2e]/85 hover:text-[#1f2a2e] hover:bg-black/8'
+          : 'text-slate-200 hover:text-white hover:bg-white/10'
     }`;
 
   return (
@@ -169,31 +195,32 @@ export function Navbar() {
             </div>
           </Link>
 
-          {/* Desktop nav */}
-          <div className="hidden xl:flex items-center gap-3 2xl:gap-4">
-            <Link href="/" className={`${linkClass(isHome)} inline-flex min-h-11 items-center whitespace-nowrap`}>
+          {/* Center Desktop Navigation */}
+          <nav aria-label="Navigasi utama" className="hidden xl:flex items-center gap-1 2xl:gap-1.5">
+            <Link href="/" className={`${linkClass(isHome)} inline-flex min-h-9 items-center whitespace-nowrap`}>
               Home
             </Link>
 
-            {primaryLinks.map((item) => (
-              <Link key={item.id} href={item.href} className={`${linkClass()} inline-flex min-h-11 items-center whitespace-nowrap`}>
+            {apparatusMenuItems.map((item) => (
+              <Link
+                key={item.id}
+                href={item.href}
+                className={`${linkClass()} inline-flex min-h-9 items-center whitespace-nowrap`}
+              >
                 {item.label}
               </Link>
             ))}
+          </nav>
 
-            {extraCategories.map((item) => (
-              <Link key={item.id} href={item.href} className={`${linkClass()} inline-flex min-h-11 items-center whitespace-nowrap`}>
-                {item.label}
-              </Link>
-            ))}
-
+          {/* Right Desktop Actions */}
+          <div className="hidden xl:flex items-center gap-2.5 shrink-0 pl-3 border-l border-black/10">
             {/* Admin link */}
             {isLoggedIn && isAdmin && (
               <Link
                 href="/admin"
                 target="_blank"
                 rel="noopener noreferrer"
-                className={`min-h-11 whitespace-nowrap text-xs font-black flex items-center gap-1.5 px-3 py-1.5 rounded-xl transition-colors shadow-xs ${
+                className={`min-h-10 whitespace-nowrap text-xs font-black flex items-center gap-1.5 px-3.5 py-2 rounded-xl transition-colors shadow-xs ${
                   isSolid
                     ? 'text-white bg-[#1f2a2e] hover:bg-black'
                     : 'text-white bg-white/15 hover:bg-white/25 border border-white/20 backdrop-blur-md'

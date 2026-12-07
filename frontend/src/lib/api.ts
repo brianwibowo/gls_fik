@@ -1,4 +1,15 @@
-import type { Category, Video, User, LearningTrackerData, LearningItem, LearningStatus, VideoPlayback } from './types';
+import type {
+  Category,
+  Video,
+  User,
+  LearningTrackerData,
+  LearningItem,
+  LearningStatus,
+  VideoPlayback,
+  AthleteReport,
+  AthleteReportInput,
+  VideoReportsResponse,
+} from './types';
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'https://api.gymnasticcomplevel.com/api';
 
@@ -150,4 +161,32 @@ export function apiUpdateUser(id: string, data: Partial<User>): Promise<User> {
 
 export function apiDeleteUser(id: string): Promise<{ message: string }> {
   return fetchApi(`/users/${encodeURIComponent(id)}`, { method: 'DELETE' });
+}
+
+export function apiGetVideoReports(videoId: string): Promise<VideoReportsResponse> {
+  return fetchApi(`/videos/${encodeURIComponent(videoId)}/reports`);
+}
+
+export function apiCreateAthleteReport(videoId: string, data: AthleteReportInput): Promise<AthleteReport> {
+  return fetchApi(`/videos/${encodeURIComponent(videoId)}/reports`, {
+    method: 'POST',
+    body: JSON.stringify(data),
+  });
+}
+
+export function apiUpdateAthleteReport(reportId: string, data: AthleteReportInput): Promise<AthleteReport> {
+  return fetchApi(`/reports/${encodeURIComponent(reportId)}`, {
+    method: 'PUT',
+    body: JSON.stringify(data),
+  });
+}
+
+export function apiDeleteAthleteReport(reportId: string): Promise<{ message: string }> {
+  return fetchApi(`/reports/${encodeURIComponent(reportId)}`, {
+    method: 'DELETE',
+  });
+}
+
+export function apiGetAdminReports(): Promise<AthleteReport[]> {
+  return fetchApi('/admin/reports');
 }

@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect } from 'react';
+import { usePathname } from 'next/navigation';
 import Lenis from 'lenis';
 
 interface SmoothScrollProps {
@@ -8,7 +9,12 @@ interface SmoothScrollProps {
 }
 
 export function SmoothScroll({ children }: SmoothScrollProps) {
+  const pathname = usePathname();
+  const isHomeRoute = pathname === '/';
+
   useEffect(() => {
+    if (!isHomeRoute) return;
+
     // Respect accessibility settings
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (prefersReducedMotion) return;
@@ -55,7 +61,7 @@ export function SmoothScroll({ children }: SmoothScrollProps) {
       document.removeEventListener('click', handleAnchorClick, { capture: true });
       lenis.destroy();
     };
-  }, []);
+  }, [isHomeRoute]);
 
   return <>{children}</>;
 }

@@ -12,9 +12,10 @@ interface VideoCardProps {
   video: Video;
   categoryName?: string;
   className?: string;
+  dark?: boolean;
 }
 
-export function VideoCard({ video, categoryName, className = '' }: VideoCardProps) {
+export function VideoCard({ video, categoryName, className = '', dark = false }: VideoCardProps) {
   const { isLoggedIn } = useAuth();
   const canWatch = video.isFree || isLoggedIn;
 
@@ -23,7 +24,11 @@ export function VideoCard({ video, categoryName, className = '' }: VideoCardProp
   return (
     <Link
       href={href}
-      className={`group relative bg-white rounded-2xl overflow-hidden border border-slate-200/90 hover:border-[#1F2A2E]/40 hover:shadow-lg transition-all duration-200 flex flex-col h-full shadow-sm ${className}`}
+      className={`group relative rounded-2xl overflow-hidden border transition-all duration-200 flex flex-col h-full shadow-sm ${
+        dark
+          ? 'bg-[#181b1f] border-white/12 hover:border-white/30'
+          : 'bg-white border-slate-200/90 hover:border-[#1F2A2E]/40 hover:shadow-lg'
+      } ${className}`}
     >
       {/* Thumbnail */}
       <div className="relative aspect-video w-full bg-slate-100 overflow-hidden">
@@ -75,19 +80,41 @@ export function VideoCard({ video, categoryName, className = '' }: VideoCardProp
       {/* Card body */}
       <div className="p-4 flex-1 flex flex-col justify-between">
         <div>
-          <h3 className="text-sm sm:text-base font-bold text-[#1F2A2E] group-hover:text-slate-700 transition-colors leading-snug line-clamp-2">
+          <h3
+            className={`text-sm sm:text-base font-bold transition-colors leading-snug line-clamp-2 ${
+              dark ? 'text-white group-hover:text-zinc-200' : 'text-[#1F2A2E] group-hover:text-slate-700'
+            }`}
+          >
             {videoDisplayTitle(video.categoryId, video.level, categoryName, video.episodeNum)}
           </h3>
         </div>
 
-        <div className="mt-4 flex items-center justify-between pt-3 border-t border-slate-100">
-          <span className="px-2.5 py-0.5 rounded-md bg-[#F4F8FA] border border-slate-200 text-[11px] font-bold text-[#1F2A2E]">
+        <div
+          className={`mt-4 flex items-center justify-between pt-3 border-t ${
+            dark ? 'border-white/10' : 'border-slate-100'
+          }`}
+        >
+          <span
+            className={`px-2.5 py-0.5 rounded-md border text-[11px] font-bold ${
+              dark
+                ? 'bg-[#111315] border-white/12 text-zinc-200'
+                : 'bg-[#F4F8FA] border-slate-200 text-[#1F2A2E]'
+            }`}
+          >
             {videoLevelLabel(video.level)}
           </span>
 
-          <span className="text-xs font-black text-[#1F2A2E] group-hover:text-slate-900 inline-flex items-center gap-1">
+          <span
+            className={`text-xs font-black inline-flex items-center gap-1 ${
+              dark ? 'text-[#c1ff72] group-hover:text-white' : 'text-[#1F2A2E] group-hover:text-slate-900'
+            }`}
+          >
             <span>{canWatch ? 'Watch' : 'Sign In'}</span>
-            <ArrowUpRight className="w-3.5 h-3.5 text-[#1F2A2E] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+            <ArrowUpRight
+              className={`w-3.5 h-3.5 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform ${
+                dark ? 'text-[#c1ff72]' : 'text-[#1F2A2E]'
+              }`}
+            />
           </span>
         </div>
       </div>
