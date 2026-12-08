@@ -5,6 +5,7 @@ import { Check, ChevronDown, Trash2, X } from 'lucide-react';
 import { apiDeleteAthleteReport, apiUpdateAthleteReport } from '@/lib/api';
 import type { AthleteReport, AthleteReportItem, ReportItemStatus } from '@/lib/types';
 import { englishCategoryName, videoLevelLabel } from '@/lib/video-level';
+import { assessmentScore, itemPoints } from '@/lib/assessment';
 
 interface EditReportModalProps {
   report: AthleteReport;
@@ -34,6 +35,7 @@ function makeDraft(report: AthleteReport): EditDraft {
     items: report.items.map((item) => ({
       id: item.id,
       name: item.name,
+      points: item.points,
       status: item.status === 'understood' ? 'understood' : 'pending',
       note: item.note || '',
     })),
@@ -159,8 +161,10 @@ export function EditReportModal({
 
   const total = draft.items.length;
   const mastered = draft.items.filter((item) => item.status === 'understood').length;
-  const percentage = total > 0 ? Math.round((mastered / total) * 100) : 0;
-  const earnedPoint = (total > 0 ? (mastered / total) * 10 : 0).toFixed(2).replace('.', ',');
+  const score = assessmentScore(draft.items);
+  const percentage = Math.round(score.percentage);
+  const earnedPoint = score.earned.toFixed(2).replace('.', ',');
+  const maximumPoint = score.maximum.toFixed(2).replace('.', ',');
   const categoryLabel = englishCategoryName(report.categoryId, report.categoryName) || report.categoryName;
   const levelLabel = report.videoLevel ? videoLevelLabel(report.videoLevel) : '';
 
@@ -190,7 +194,7 @@ export function EditReportModal({
             </div>
             <p className="mt-1 text-xs text-zinc-400">
               {categoryLabel}
-              {levelLabel ? ` · ${levelLabel}` : ''} · {mastered}/{total} dikuasai ({percentage}% · {earnedPoint} / 10,00 Point)
+              {levelLabel ? ` · ${levelLabel}` : ''} · {mastered}/{total} dikuasai ({percentage}% · {earnedPoint} / {maximumPoint} Point)
             </p>
           </div>
           <button
@@ -317,7 +321,7 @@ export function EditReportModal({
               <div className="space-y-2.5">
                 {draft.items.map((item, idx) => {
                   const isMastered = item.status === 'understood';
-                  const itemMaxPoint = total > 0 ? 10 / total : 0;
+                  const itemMaxPoint = itemPoints(item, total);
                   const pointLabel = isMastered
                     ? `${itemMaxPoint.toFixed(2).replace('.', ',')} / ${itemMaxPoint.toFixed(2).replace('.', ',')} point`
                     : `0,00 / ${itemMaxPoint.toFixed(2).replace('.', ',')} point`;

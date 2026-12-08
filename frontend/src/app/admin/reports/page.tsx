@@ -12,6 +12,7 @@ import { apiGetAdminReports } from '@/lib/api';
 import { downloadAthleteReportPdf } from '@/lib/report-pdf';
 import { englishCategoryName, videoLevelLabel } from '@/lib/video-level';
 import { EditReportModal } from '@/components/EditReportModal';
+import { assessmentScore } from '@/lib/assessment';
 import type { AthleteReport } from '@/lib/types';
 
 function formatDate(iso: string): string {
@@ -379,7 +380,7 @@ export default function AdminAthleteReportsPage() {
                           <div className="flex items-center justify-between text-xs">
                             <span className="font-black text-emerald-700 tabular-nums">{pct}%</span>
                             <span className="text-slate-500 tabular-nums">
-                              {((report.percentage / 100) * 10).toFixed(2).replace('.', ',')} / 10 pt ({report.masteredCount}/{report.totalCount})
+                              {assessmentScore(report.items).earned.toFixed(2).replace('.', ',')} / {assessmentScore(report.items).maximum.toFixed(2).replace('.', ',')} pt ({report.masteredCount}/{report.totalCount})
                             </span>
                           </div>
                           <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-200">

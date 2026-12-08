@@ -34,7 +34,24 @@ Password bawaan akun demo lama ditolak khusus pada ID akun seed tersebut. Akun t
 - `PUT /api/videos/:id/tracker/items/:itemId` menerima `{ "status": "pending|review|understood", "note": "..." }`.
 - `PUT /api/videos/:id/tracker/note` menerima `{ "note": "..." }`.
 
-Checklist dikelola bersama video melalui field `checklistItems: [{ "id": "...", "name": "..." }]`. Pertahankan ID ketika mengubah nama/urutan agar progres tetap terkait item yang sama. ID kosong membuat item baru; array kosong menghapus checklist. Maksimal 100 item per video, 500 karakter per nama, dan 2000 karakter per catatan. Persentase = jumlah item `understood` / jumlah item × 100.
+Checklist kategori khusus dapat dikelola bersama video melalui field `checklistItems: [{ "id": "...", "name": "...", "points": 2 }]`. Pertahankan ID ketika mengubah nama/urutan agar progres tetap terkait item yang sama. ID kosong membuat item baru; array kosong menghapus checklist. Maksimal 100 item per video, 500 karakter per nama, dan 2000 karakter per catatan. Bobot yang tidak ditentukan mendapat bagian rata dari 10 poin; persentase menggunakan jumlah bobot yang dikuasai dibanding total bobot.
+
+### Bobot Word dan report atlet
+
+Untuk `cat-fx`, `cat-ph`, `cat-sr`, `cat-vt`, `cat-pb`, dan `cat-hb` pada Level 1–3, backend menggunakan rubric versi `word-2026-12-v1` dari `internal/curriculum/checklist.json`. Isinya diekstrak dari Word: 80 butir pada 18 alat/level, total setiap level 10 poin. Field `points` disimpan pada checklist video dan item report. Bobot input client tidak menentukan nilai report; backend menyalin bobot definisi dan menghitung jumlah poin teknik berstatus `understood`. Persentase = poin diperoleh / total bobot × 100. Jumlah keterampilan yang dikuasai tetap ditampilkan sebagai informasi terpisah.
+
+Pada alat/level standar, create/update video menyelaraskan checklist dengan Word. Kategori khusus yang belum mempunyai rubric Word tetap menggunakan checklist admin; bobot yang belum ditentukan memakai pembagian total 10 secara merata. Ketentuan pengelolaan checklist bebas pada paragraf sebelumnya berlaku untuk kategori khusus ini.
+
+Saat startup, checklist standar dan report lama yang belum memakai versi ini diselaraskan secara transaksional. Nama/ID teknik yang cocok, termasuk variasi istilah lama seperti `2 sec` dan `2 detik`, mempertahankan status serta catatannya. PH menjadi satu item circle; VT menjadi satu rangkaian utuh. Untuk report VT lama yang berisi beberapa fase, rangkaian dikuasai hanya jika seluruh item fase lama dikuasai. Catatan fase digabungkan; jika melebihi 2000 karakter, tampilan catatan dipangkas tetapi data aslinya tetap terdapat dalam salinan report.
+
+Report menyimpan JSON keadaan semula pada kolom `athlete_reports.previous_scoring` (tidak dikirim dalam API). `scoring_version` mencegah penghitungan ulang berulang. Report yang videonya sudah tidak ada atau alat/levelnya tidak dapat dikenali tetap dipertahankan tanpa tebakan bobot. Perubahan rubric berikutnya harus memakai nomor versi baru.
+
+- `GET /api/videos/:id/reports`: report pemilik akun; admin dapat melihat semua report pada video tersebut.
+- `POST /api/videos/:id/reports`: simpan identitas atlet, status, dan catatan; backend menghitung bobot.
+- `PUT /api/reports/:id` dan `DELETE /api/reports/:id`: pemilik report atau admin.
+- `GET /api/admin/reports`: rekap admin, termasuk `earnedPoints`, `totalPoints`, `percentage`, dan `scoringVersion`.
+
+Frontend menyertakan salinan data rubric yang identik untuk referensi formulir admin. Penilaian standar menolak backend yang belum mengirim `checklistVersion` serta daftar bobot yang sesuai, agar deploy frontend lebih awal tidak menghasilkan perhitungan rata yang keliru. Rilis backend dan frontend bersama; tidak membutuhkan variabel environment tambahan. Detail verifikasi ada pada `docs/gcl-word-assessment-validation.md`.
 
 JWT membuktikan sesi; role dan keberadaan akun diperiksa ulang dari database setiap request. Promosi/demosi berlaku juga pada token yang sudah diterbitkan. Progres pribadi terikat pada akun, video, dan ID checklist; endpoint tracker lama juga membatasi akses ke pemilik akun.
 

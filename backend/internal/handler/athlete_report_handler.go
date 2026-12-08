@@ -4,13 +4,13 @@ import (
 	"crypto/rand"
 	"encoding/hex"
 	"errors"
-	"math"
 	"net/http"
 	"strings"
 	"time"
 	"unicode/utf8"
 
 	"gls_fik/backend/internal/config"
+	"gls_fik/backend/internal/curriculum"
 	"gls_fik/backend/internal/model"
 
 	"github.com/gin-gonic/gin"
@@ -47,6 +47,9 @@ type AthleteReportResponse struct {
 	MasteredCount   int                       `json:"masteredCount"`
 	UnmasteredCount int                       `json:"unmasteredCount"`
 	Percentage      float64                   `json:"percentage"`
+	EarnedPoints    float64                   `json:"earnedPoints"`
+	TotalPoints     float64                   `json:"totalPoints"`
+	ScoringVersion  string                    `json:"scoringVersion"`
 	Items           []model.AthleteReportItem `json:"items"`
 	CreatedAt       time.Time                 `json:"createdAt"`
 	UpdatedAt       time.Time                 `json:"updatedAt"`
@@ -148,6 +151,7 @@ func enrichReports(reports []model.AthleteReport) []AthleteReportResponse {
 					ReportID: r.ID,
 					ItemID:   def.ID,
 					Name:     def.Name,
+					Points:   def.Points,
 					Status:   "pending",
 					Note:     "",
 					Order:    i,
@@ -158,6 +162,7 @@ func enrichReports(reports []model.AthleteReport) []AthleteReportResponse {
 		} else if items == nil {
 			items = []model.AthleteReportItem{}
 		}
+		earnedPoints, totalPoints, _ := curriculum.ReportScore(items)
 		result = append(result, AthleteReportResponse{
 			ID:              r.ID,
 			UserID:          r.UserID,
@@ -174,6 +179,9 @@ func enrichReports(reports []model.AthleteReport) []AthleteReportResponse {
 			MasteredCount:   r.MasteredCount,
 			UnmasteredCount: unmasteredCount,
 			Percentage:      r.Percentage,
+			EarnedPoints:    earnedPoints,
+			TotalPoints:     totalPoints,
+			ScoringVersion:  r.ScoringVersion,
 			Items:           items,
 			CreatedAt:       r.CreatedAt,
 			UpdatedAt:       r.UpdatedAt,
@@ -298,6 +306,7 @@ func CreateAthleteReport(c *gin.Context) {
 			ReportID: reportID,
 			ItemID:   def.ID,
 			Name:     def.Name,
+			Points:   def.Points,
 			Status:   status,
 			Note:     in.Note,
 			Order:    i,
@@ -307,9 +316,7 @@ func CreateAthleteReport(c *gin.Context) {
 	total := len(items)
 	unmastered := total - mastered
 	percentage := 0.0
-	if total > 0 {
-		percentage = math.Round(float64(mastered)*10000/float64(total)) / 100
-	}
+	_, _, percentage = curriculum.ReportScore(items)
 
 	report := model.AthleteReport{
 		ID:              reportID,
@@ -324,6 +331,7 @@ func CreateAthleteReport(c *gin.Context) {
 		MasteredCount:   mastered,
 		UnmasteredCount: unmastered,
 		Percentage:      percentage,
+		ScoringVersion:  video.ChecklistVersion,
 		Items:           items,
 	}
 
@@ -381,6 +389,7 @@ func UpdateAthleteReport(c *gin.Context) {
 					ReportID: existing.ID,
 					ItemID:   def.ID,
 					Name:     def.Name,
+					Points:   def.Points,
 					Status:   "pending",
 					Note:     "",
 					Order:    i,
@@ -406,6 +415,7 @@ func UpdateAthleteReport(c *gin.Context) {
 			ReportID: existing.ID,
 			ItemID:   oldItem.ItemID,
 			Name:     oldItem.Name,
+			Points:   oldItem.Points,
 			Status:   status,
 			Note:     note,
 			Order:    i,
@@ -415,9 +425,7 @@ func UpdateAthleteReport(c *gin.Context) {
 	total := len(updatedItems)
 	unmastered := total - mastered
 	percentage := 0.0
-	if total > 0 {
-		percentage = math.Round(float64(mastered)*10000/float64(total)) / 100
-	}
+	_, _, percentage = curriculum.ReportScore(updatedItems)
 
 	err := config.DB.Transaction(func(tx *gorm.DB) error {
 		existing.AthleteName = req.AthleteName

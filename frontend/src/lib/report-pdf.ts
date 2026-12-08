@@ -1,5 +1,6 @@
 import type { AthleteReport } from './types';
 import { englishCategoryName, videoLevelLabel } from './video-level';
+import { assessmentScore, itemPoints } from './assessment';
 
 function sanitizePdfText(input: string): string {
   return (input || '')
@@ -161,11 +162,13 @@ export function downloadAthleteReportPdf(report: AthleteReport): void {
   );
 
   // Progress Summary on right side of card
-  const pct = Math.round(report.percentage);
-  const earnedPoint = ((report.percentage / 100) * 10).toFixed(2).replace('.', ',');
+  const score = assessmentScore(report.items);
+  const pct = Math.round(score.percentage);
+  const earnedPoint = score.earned.toFixed(2).replace('.', ',');
+  const maximumPoint = score.maximum.toFixed(2).replace('.', ',');
   drawText('SKILL PROGRESS SUMMARY', rightColX, y - 18, 8, true, [0.38, 0.44, 0.46]);
   drawText(`${pct}%`, rightColX, y - 44, 22, true, [0.18, 0.39, 0.21]);
-  drawText(`${earnedPoint} / 10,00 Point`, rightColX + 58, y - 34, 10, true, [0.12, 0.16, 0.18]);
+  drawText(`${earnedPoint} / ${maximumPoint} Point`, rightColX + 58, y - 34, 10, true, [0.12, 0.16, 0.18]);
   drawText(`${report.masteredCount}/${report.totalCount} dikuasai | ${report.unmasteredCount} belum`, rightColX + 58, y - 47, 8.5, false, [0.45, 0.48, 0.5]);
 
   // Progress bar
@@ -193,7 +196,6 @@ export function downloadAthleteReportPdf(report: AthleteReport): void {
   drawTableHeader();
 
   const itemCount = report.items.length;
-  const itemMaxPoint = itemCount > 0 ? 10 / itemCount : 0;
   const formatPt = (val: number) => val.toFixed(2).replace('.', ',');
 
   if (itemCount === 0) {
@@ -201,6 +203,7 @@ export function downloadAthleteReportPdf(report: AthleteReport): void {
     y -= 24;
   } else {
     report.items.forEach((item, index) => {
+      const itemMaxPoint = itemPoints(item, itemCount);
       const nameLines = wrapText(item.name, 46);
       const noteLines = item.note ? wrapText(`Catatan: ${item.note}`, 48) : [];
       const rowHeight = Math.max(26, nameLines.length * 13 + noteLines.length * 11 + 12);
@@ -252,7 +255,7 @@ export function downloadAthleteReportPdf(report: AthleteReport): void {
     ensureSpace(34);
     drawRect(marginX, y - 22, contentWidth, 24, [0.94, 0.96, 0.94], [0.82, 0.85, 0.82]);
     drawText('TOTAL PENGUASAAN & POINT', marginX + 10, y - 13, 8.5, true, [0.12, 0.16, 0.18]);
-    drawText(`${earnedPoint} / 10,00 pt`, marginX + contentWidth - 178, y - 13, 8.5, true, [0.16, 0.38, 0.16]);
+    drawText(`${earnedPoint} / ${maximumPoint} pt`, marginX + contentWidth - 178, y - 13, 8.5, true, [0.16, 0.38, 0.16]);
     drawText(`${pct}% (${report.masteredCount}/${report.totalCount})`, marginX + contentWidth - 100, y - 13, 8.5, true, [0.12, 0.16, 0.18]);
     y -= 34;
 

@@ -1,0 +1,514 @@
+{
+  "version": "word-2026-12-v1",
+  "sourceSha256": "b76fcc79576a12017d8bd3ec60c854b441fd56243007d8bf5f175aeeea319260",
+  "levels": [
+    {
+      "categoryId": "cat-fx",
+      "level": 1,
+      "items": [
+        {
+          "id": "word-fx-1-01",
+          "name": "Single Leg Balance – tahan 2 detik",
+          "points": 1.0
+        },
+        {
+          "id": "word-fx-1-02",
+          "name": "Forward Roll",
+          "points": 2.0
+        },
+        {
+          "id": "word-fx-1-03",
+          "name": "Handstand – tahan 2 detik",
+          "points": 2.0
+        },
+        {
+          "id": "word-fx-1-04",
+          "name": "Cartwheel",
+          "points": 2.0
+        },
+        {
+          "id": "word-fx-1-05",
+          "name": "Bridge – tahan 2 detik",
+          "points": 1.0
+        },
+        {
+          "id": "word-fx-1-06",
+          "name": "Backward Roll",
+          "points": 2.0
+        }
+      ]
+    },
+    {
+      "categoryId": "cat-fx",
+      "level": 2,
+      "items": [
+        {
+          "id": "word-fx-2-01",
+          "name": "Single Leg Balance – 2 detik",
+          "points": 0.5
+        },
+        {
+          "id": "word-fx-2-02",
+          "name": "Forward Roll",
+          "points": 0.5
+        },
+        {
+          "id": "word-fx-2-03",
+          "name": "Handstand – 2 detik",
+          "points": 2.0
+        },
+        {
+          "id": "word-fx-2-04",
+          "name": "Cartwheel",
+          "points": 0.5
+        },
+        {
+          "id": "word-fx-2-05",
+          "name": "Bridge",
+          "points": 0.5
+        },
+        {
+          "id": "word-fx-2-06",
+          "name": "Backward to Handstand",
+          "points": 2.0
+        },
+        {
+          "id": "word-fx-2-07",
+          "name": "Round-off",
+          "points": 2.0
+        },
+        {
+          "id": "word-fx-2-08",
+          "name": "Tiger Jump",
+          "points": 2.0
+        }
+      ]
+    },
+    {
+      "categoryId": "cat-fx",
+      "level": 3,
+      "items": [
+        {
+          "id": "word-fx-3-01",
+          "name": "Single Leg Balance",
+          "points": 0.5
+        },
+        {
+          "id": "word-fx-3-02",
+          "name": "Handstand",
+          "points": 1.0
+        },
+        {
+          "id": "word-fx-3-03",
+          "name": "Cartwheel",
+          "points": 0.5
+        },
+        {
+          "id": "word-fx-3-04",
+          "name": "Backward Roll to Handstand",
+          "points": 2.0
+        },
+        {
+          "id": "word-fx-3-05",
+          "name": "Press Handstand",
+          "points": 2.0
+        },
+        {
+          "id": "word-fx-3-06",
+          "name": "Tiger Jump",
+          "points": 1.0
+        },
+        {
+          "id": "word-fx-3-07",
+          "name": "Round-off",
+          "points": 1.0
+        },
+        {
+          "id": "word-fx-3-08",
+          "name": "Back Handspring",
+          "points": 2.0
+        }
+      ]
+    },
+    {
+      "categoryId": "cat-ph",
+      "level": 1,
+      "items": [
+        {
+          "id": "word-ph-1-01",
+          "name": "Double Leg Circle – 5 kali; dilakukan 1 kali circle dan diulangi sebanyak 5 kali",
+          "points": 10.0
+        }
+      ]
+    },
+    {
+      "categoryId": "cat-ph",
+      "level": 2,
+      "items": [
+        {
+          "id": "word-ph-2-01",
+          "name": "Double Leg Circle – 5 kali secara langsung",
+          "points": 10.0
+        }
+      ]
+    },
+    {
+      "categoryId": "cat-ph",
+      "level": 3,
+      "items": [
+        {
+          "id": "word-ph-3-01",
+          "name": "Double Leg Circle – 10 kali secara langsung",
+          "points": 10.0
+        }
+      ]
+    },
+    {
+      "categoryId": "cat-sr",
+      "level": 1,
+      "items": [
+        {
+          "id": "word-sr-1-01",
+          "name": "Hang Position",
+          "points": 1.0
+        },
+        {
+          "id": "word-sr-1-02",
+          "name": "Tuck Hang",
+          "points": 2.0
+        },
+        {
+          "id": "word-sr-1-03",
+          "name": "L-Sit Preparation",
+          "points": 2.0
+        },
+        {
+          "id": "word-sr-1-04",
+          "name": "Pike Position",
+          "points": 2.0
+        },
+        {
+          "id": "word-sr-1-05",
+          "name": "Swing Forward–Backward",
+          "points": 2.0
+        },
+        {
+          "id": "word-sr-1-06",
+          "name": "Dismount (Straight Jump)",
+          "points": 1.0
+        }
+      ]
+    },
+    {
+      "categoryId": "cat-sr",
+      "level": 2,
+      "items": [
+        {
+          "id": "word-sr-2-01",
+          "name": "Hang Position",
+          "points": 1.0
+        },
+        {
+          "id": "word-sr-2-02",
+          "name": "Tuck Hang",
+          "points": 2.0
+        },
+        {
+          "id": "word-sr-2-03",
+          "name": "L-Sit Preparation",
+          "points": 1.0
+        },
+        {
+          "id": "word-sr-2-04",
+          "name": "Inverted Hang",
+          "points": 2.0
+        },
+        {
+          "id": "word-sr-2-05",
+          "name": "Inlocate",
+          "points": 2.0
+        },
+        {
+          "id": "word-sr-2-06",
+          "name": "Swing Forward–Backward",
+          "points": 1.0
+        },
+        {
+          "id": "word-sr-2-07",
+          "name": "Dismount (Straight Jump)",
+          "points": 1.0
+        }
+      ]
+    },
+    {
+      "categoryId": "cat-sr",
+      "level": 3,
+      "items": [
+        {
+          "id": "word-sr-3-01",
+          "name": "Hang Position",
+          "points": 1.0
+        },
+        {
+          "id": "word-sr-3-02",
+          "name": "Tuck Hang",
+          "points": 2.0
+        },
+        {
+          "id": "word-sr-3-03",
+          "name": "Support Hold (dibantu coach)",
+          "points": 1.0
+        },
+        {
+          "id": "word-sr-3-04",
+          "name": "L-Sit Preparation",
+          "points": 1.0
+        },
+        {
+          "id": "word-sr-3-05",
+          "name": "Inverted Hang",
+          "points": 1.0
+        },
+        {
+          "id": "word-sr-3-06",
+          "name": "Inlocate",
+          "points": 2.0
+        },
+        {
+          "id": "word-sr-3-07",
+          "name": "Swing Forward–Backward",
+          "points": 1.0
+        },
+        {
+          "id": "word-sr-3-08",
+          "name": "Dismount (Straight Jump)",
+          "points": 1.0
+        }
+      ]
+    },
+    {
+      "categoryId": "cat-vt",
+      "level": 1,
+      "items": [
+        {
+          "id": "word-vt-1-01",
+          "name": "Controlled Run → Hurdle → Two-foot Take-off → Jump to Mat → Controlled Landing",
+          "points": 10.0
+        }
+      ]
+    },
+    {
+      "categoryId": "cat-vt",
+      "level": 2,
+      "items": [
+        {
+          "id": "word-vt-2-01",
+          "name": "Controlled Run → Hurdle → Board Contact → Hand Contact → Handstand Flat-back → Controlled Landing",
+          "points": 10.0
+        }
+      ]
+    },
+    {
+      "categoryId": "cat-vt",
+      "level": 3,
+      "items": [
+        {
+          "id": "word-vt-3-01",
+          "name": "Controlled Run → Hurdle → Board Contact → Hand Contact → Block → Flight → Handspring Vault → Controlled Landing",
+          "points": 10.0
+        }
+      ]
+    },
+    {
+      "categoryId": "cat-pb",
+      "level": 1,
+      "items": [
+        {
+          "id": "word-pb-1-01",
+          "name": "Mount from Box",
+          "points": 2.0
+        },
+        {
+          "id": "word-pb-1-02",
+          "name": "Tuck Support – tahan 2 detik",
+          "points": 2.0
+        },
+        {
+          "id": "word-pb-1-03",
+          "name": "L-Sit – tahan 2 detik",
+          "points": 2.0
+        },
+        {
+          "id": "word-pb-1-04",
+          "name": "Basic Swing – 3 kali",
+          "points": 2.0
+        },
+        {
+          "id": "word-pb-1-05",
+          "name": "Controlled Dismount",
+          "points": 2.0
+        }
+      ]
+    },
+    {
+      "categoryId": "cat-pb",
+      "level": 2,
+      "items": [
+        {
+          "id": "word-pb-2-01",
+          "name": "Mount from Box",
+          "points": 1.0
+        },
+        {
+          "id": "word-pb-2-02",
+          "name": "Upper Arm Support to Straddle",
+          "points": 3.0
+        },
+        {
+          "id": "word-pb-2-03",
+          "name": "L-Sit – tahan 2 detik",
+          "points": 2.0
+        },
+        {
+          "id": "word-pb-2-04",
+          "name": "Swing to Handstand",
+          "points": 3.0
+        },
+        {
+          "id": "word-pb-2-05",
+          "name": "Controlled Dismount",
+          "points": 1.0
+        }
+      ]
+    },
+    {
+      "categoryId": "cat-pb",
+      "level": 3,
+      "items": [
+        {
+          "id": "word-pb-3-01",
+          "name": "Kip",
+          "points": 3.0
+        },
+        {
+          "id": "word-pb-3-02",
+          "name": "L-Sit – tahan 2 detik",
+          "points": 1.0
+        },
+        {
+          "id": "word-pb-3-03",
+          "name": "Upper Arm Support to Straddle",
+          "points": 2.0
+        },
+        {
+          "id": "word-pb-3-04",
+          "name": "Swing to Handstand",
+          "points": 3.0
+        },
+        {
+          "id": "word-pb-3-05",
+          "name": "Controlled Dismount",
+          "points": 1.0
+        }
+      ]
+    },
+    {
+      "categoryId": "cat-hb",
+      "level": 1,
+      "items": [
+        {
+          "id": "word-hb-1-01",
+          "name": "Tuck Hang – tahan 2 detik",
+          "points": 2.0
+        },
+        {
+          "id": "word-hb-1-02",
+          "name": "L Hang – tahan 2 detik",
+          "points": 2.0
+        },
+        {
+          "id": "word-hb-1-03",
+          "name": "Body Tension",
+          "points": 2.0
+        },
+        {
+          "id": "word-hb-1-04",
+          "name": "Basic Swing – 3 kali",
+          "points": 2.0
+        },
+        {
+          "id": "word-hb-1-05",
+          "name": "Controlled Dismount",
+          "points": 2.0
+        }
+      ]
+    },
+    {
+      "categoryId": "cat-hb",
+      "level": 2,
+      "items": [
+        {
+          "id": "word-hb-2-01",
+          "name": "Tuck Hang – tahan 2 detik",
+          "points": 2.0
+        },
+        {
+          "id": "word-hb-2-02",
+          "name": "L Hang – tahan 2 detik",
+          "points": 1.0
+        },
+        {
+          "id": "word-hb-2-03",
+          "name": "Pull Over (dibantu coach)",
+          "points": 3.0
+        },
+        {
+          "id": "word-hb-2-04",
+          "name": "Glide to Basic Swing – 3 kali",
+          "points": 2.0
+        },
+        {
+          "id": "word-hb-2-05",
+          "name": "Controlled Dismount",
+          "points": 2.0
+        }
+      ]
+    },
+    {
+      "categoryId": "cat-hb",
+      "level": 3,
+      "items": [
+        {
+          "id": "word-hb-3-01",
+          "name": "Tuck Hang – tahan 2 detik",
+          "points": 2.0
+        },
+        {
+          "id": "word-hb-3-02",
+          "name": "L Hang – tahan 2 detik",
+          "points": 1.0
+        },
+        {
+          "id": "word-hb-3-03",
+          "name": "Kip",
+          "points": 3.0
+        },
+        {
+          "id": "word-hb-3-04",
+          "name": "Glide to Basic Swing",
+          "points": 1.0
+        },
+        {
+          "id": "word-hb-3-05",
+          "name": "Swing Forward Turn 180°",
+          "points": 2.0
+        },
+        {
+          "id": "word-hb-3-06",
+          "name": "Controlled Dismount",
+          "points": 1.0
+        }
+      ]
+    }
+  ]
+}

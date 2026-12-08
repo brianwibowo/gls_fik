@@ -30,14 +30,15 @@ Jalankan API terpisah mengikuti petunjuk backend atau gunakan `docker compose up
 - Setelah login melalui halaman masuk atau popup, user diarahkan ke `/#katalog-video` dan admin ke `/admin`.
 - Admin melihat akun pada **Users & Roles** dan dapat mengangkat user menjadi admin. API memeriksa role terbaru dari database untuk setiap permintaan; tampilan akun diperbarui saat kembali ke tab dan berkala.
 - Tamu dapat menonton materi gratis. Endpoint pemutaran memerlukan sesi valid untuk materi lainnya.
-- Checklist memakai status **Belum dipelajari**, **Perlu diulang**, dan **Sudah dipahami**. Progres serta catatan disimpan berdasarkan akun, video, dan ID item checklist.
-- Catatan per item mempunyai aksi tambah, simpan, ubah, batal, serta hapus dengan konfirmasi. Catatan pribadi pada ringkasan tetap disimpan otomatis.
-- Hasil analisis belajar dihitung dari checklist yang diisi pengguna. Ini bukan analisis gerakan otomatis dari video.
+- Formulir penilaian atlet memakai status **Belum dikuasai** dan **Sudah dikuasai**, dengan nama atlet, klub, dan daerah. Report dapat disimpan, diedit, dihapus, dan diunduh sebagai PDF; admin mempunyai rekap seluruh report.
+- Checklist enam alat pada Level 1–3 mengikuti Lembar Penilaian Progress Senam Artistik: 18 kelompok, 80 butir, masing-masing level berbobot total 10 poin. Nilai diperoleh dari penjumlahan bobot teknik yang dikuasai. PH dan VT memakai satu checklist utuh per level bernilai 10 poin.
+- Catatan per teknik mempunyai aksi tambah, simpan, ubah, batal, serta hapus dengan konfirmasi. Isian penilaian dan catatan dikirim ke server ketika report disubmit atau perubahan report disimpan.
+- Ringkasan penguasaan dan PDF dihitung dari bobot checklist yang diisi penilai, bukan analisis gerakan otomatis dari video. Report lama pada alat/level yang dikenali dihitung ulang saat backend mulai, dengan salinan data sebelumnya tetap disimpan di database.
 - Bagian **Lanjutkan belajar** di bawah tracker menampilkan hingga tiga video lain dari katalog dan tautan ke katalog lengkap.
 
 ## Menambahkan video
 
-Admin dapat mengatur judul, deskripsi sesuai isi materi, sumber Google Drive, status akses, dan daftar checklist untuk masing-masing video. Thumbnail otomatis mengikuti sumber video; admin dapat memberi URL gambar pengganti. Jika sumber tidak menyediakan gambar yang dapat diakses, aplikasi menampilkan placeholder yang jelas.
+Admin dapat mengatur judul, difficulty, execution, sumber Google Drive, durasi, dan status akses. Checklist alat standar Level 1–3 beserta bobotnya mengikuti Word secara otomatis dan ditampilkan sebagai daftar referensi di formulir admin. Kategori khusus tetap dapat mengatur checklist sendiri. Thumbnail otomatis mengikuti sumber video; jika sumber tidak menyediakan gambar yang dapat diakses, aplikasi menampilkan placeholder.
 
 Perubahan metadata atau checklist yang disimpan admin dipertahankan setelah API dimulai ulang. Menambah video pada level yang sama tidak menggabungkan progresnya dengan video lain.
 

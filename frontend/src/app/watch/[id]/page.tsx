@@ -12,9 +12,49 @@ import { VideoCard } from '@/components/VideoCard';
 import { useAuth } from '@/lib/auth';
 import { ApiError, apiGetCategories, apiGetVideoById, apiGetVideoPlayback, apiGetVideos } from '@/lib/api';
 import { parseExecutionPoints } from '@/lib/execution';
+import { itemPoints, wordChecklist } from '@/lib/assessment';
 import type { Category, Video, VideoPlayback } from '@/lib/types';
 
 const actionClass = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#c1ff72] px-4 py-2.5 text-sm font-bold text-[#1f2a2e] hover:bg-[#afe963] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#c1ff72]';
+
+function DifficultyTable({ video }: { video: Video }) {
+  const items = wordChecklist(video.categoryId, video.level, video.episodeNum) ?? video.checklistItems ?? [];
+  if (items.length === 0) {
+    return <p className="mt-3 whitespace-pre-line text-sm leading-7 text-slate-300">{video.description || 'Deskripsi materi belum ditambahkan.'}</p>;
+  }
+  const total = items.reduce((sum, item) => sum + itemPoints(item, items.length), 0);
+  const formatPoints = (points: number) => points.toFixed(2).replace('.', ',');
+
+  return (
+    <div className="mt-3 rounded-xl border border-white/10 bg-[#111315]">
+      <table aria-labelledby="video-description-title" className="w-full table-fixed text-left text-sm">
+        <colgroup><col className="w-10 sm:w-12" /><col /><col className="w-20 sm:w-24" /></colgroup>
+        <thead className="border-b border-white/10 text-xs text-slate-300">
+          <tr>
+            <th scope="col" className="px-3 py-3 sm:px-4">No.</th>
+            <th scope="col" className="px-2 py-3">Teknik</th>
+            <th scope="col" className="px-3 py-3 text-right sm:px-4">Poin</th>
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-white/10">
+          {items.map((item, index) => (
+            <tr key={item.id} className="align-top">
+              <td className="px-3 py-3 text-slate-400 tabular-nums sm:px-4">{index + 1}.</td>
+              <th scope="row" className="break-words px-2 py-3 font-normal leading-relaxed text-slate-200">{item.name}</th>
+              <td className="px-3 py-3 text-right font-bold text-[#c1ff72] tabular-nums sm:px-4">{formatPoints(itemPoints(item, items.length))}</td>
+            </tr>
+          ))}
+        </tbody>
+        <tfoot className="border-t border-white/10 bg-white/[0.03] text-xs font-bold">
+          <tr>
+            <th scope="row" colSpan={2} className="rounded-bl-xl px-3 py-3 tracking-wide text-slate-300 sm:px-4">TOTAL POIN</th>
+            <td className="rounded-br-xl px-3 py-3 text-right text-[#c1ff72] tabular-nums sm:px-4">{formatPoints(total)}</td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  );
+}
 
 function VideoPlayer({ video, onLogin }: { video: Video; onLogin: () => void }) {
   const { isLoggedIn } = useAuth();
@@ -130,7 +170,7 @@ function WatchContent({ videoId }: { videoId: string }) {
             <div className="min-w-0 space-y-6">
               <section aria-labelledby="video-description-title">
                 <h2 id="video-description-title" className="text-base font-bold tracking-wide">DIFFICULTY</h2>
-                <p className="mt-3 whitespace-pre-line text-sm leading-7 text-slate-300">{video.description || 'Deskripsi materi belum ditambahkan.'}</p>
+                <DifficultyTable video={video} />
               </section>
 
               <section aria-labelledby="video-execution-title" className="border-t border-white/10 pt-5">

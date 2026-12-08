@@ -14,10 +14,12 @@ import { useAuth } from '@/lib/auth';
 import {
   apiCreateAthleteReport,
   apiGetLearningTracker,
+  apiGetVideoById,
   apiGetVideoReports,
   getAuthToken,
 } from '@/lib/api';
 import { downloadAthleteReportPdf } from '@/lib/report-pdf';
+import { assessmentScore, itemPoints, wordChecklist, WORD_SCORING_VERSION } from '@/lib/assessment';
 import { EditReportModal } from '@/components/EditReportModal';
 import type {
   AthleteReport,
@@ -49,6 +51,7 @@ function buildInitialItems(defs: ChecklistDefinition[]): AthleteReportItem[] {
   return defs.map((def) => ({
     id: def.id,
     name: def.name,
+    points: def.points,
     status: 'pending',
     note: '',
   }));
@@ -272,12 +275,17 @@ function CoachAssessmentWorkspace({
     setLoading(true);
     setLoadError('');
     try {
-      const [trackerData, reportsData] = await Promise.all([
+      const [trackerData, reportsData, video] = await Promise.all([
         apiGetLearningTracker(videoId),
         apiGetVideoReports(videoId),
+        apiGetVideoById(videoId),
       ]);
       if (getAuthToken() !== sessionToken) return;
-      const defs = trackerData.items.map((item) => ({ id: item.id, name: item.name }));
+      const expected = wordChecklist(video.categoryId, video.level, video.episodeNum);
+      if (expected && (video.checklistVersion !== WORD_SCORING_VERSION || expected.length !== trackerData.items.length || expected.some((item, index) => item.name !== trackerData.items[index].name || item.points !== trackerData.items[index].points))) {
+        throw new Error('Checklist dan bobot Word belum tersedia di server. Perbarui backend GCL lalu muat ulang halaman ini.');
+      }
+      const defs = trackerData.items.map((item) => ({ id: item.id, name: item.name, points: item.points }));
       setChecklistDefs(defs);
       setItems(buildInitialItems(defs));
       setReports(reportsData.reports);
@@ -389,8 +397,9 @@ function CoachAssessmentWorkspace({
   const total = items.length;
   const mastered = items.filter((item) => item.status === 'understood').length;
   const unmastered = total - mastered;
-  const percentage = total ? Math.round((mastered / total) * 100) : 0;
-  const totalPoint = total ? (mastered / total) * 10 : 0;
+  const score = assessmentScore(items);
+  const percentage = Math.round(score.percentage);
+  const totalPoint = score.earned;
   const nextPending = items.find((item) => item.status !== 'understood');
 
   // Cascading filter options for report table
@@ -573,7 +582,7 @@ function CoachAssessmentWorkspace({
               {items.map((item, index) => {
                 const statusId = `${headingId}-status-${index}`;
                 const noteId = `${headingId}-note-${index}`;
-                const itemMaxPoint = 10 / total;
+                const itemMaxPoint = itemPoints(item, total);
                 const isMastered = item.status === 'understood';
                 return (
                   <li key={item.id}>
@@ -634,18 +643,18 @@ function CoachAssessmentWorkspace({
                 <div>
                   <span className={styles.scoreLabel}>Total Point</span>
                   <strong className={styles.scoreValueAccent}>{formatPoint(totalPoint)}</strong>
-                  <span className={styles.scoreSub}>dari 10,00 point</span>
+                  <span className={styles.scoreSub}>dari {formatPoint(score.maximum)} point</span>
                 </div>
               </div>
 
               <div
                 className={styles.track}
                 role="progressbar"
-                aria-label="Bagian materi yang dikuasai"
+                aria-label="Poin penguasaan keterampilan"
                 aria-valuemin={0}
                 aria-valuemax={100}
                 aria-valuenow={percentage}
-                aria-valuetext={`${mastered} dari ${total} bagian dikuasai`}
+                aria-valuetext={`${formatPoint(totalPoint)} dari ${formatPoint(score.maximum)} poin`}
               >
                 <span style={{ width: `${percentage}%` }} />
               </div>
@@ -822,7 +831,7 @@ function CoachAssessmentWorkspace({
                         <div className={styles.progressCell}>
                           <span className={styles.pctBadge}>{pct}%</span>
                           <span className={styles.pctSub}>
-                            {formatPoint((report.percentage / 100) * 10)} / 10 pt ({report.masteredCount}/{report.totalCount})
+                            {formatPoint(assessmentScore(report.items).earned)} / {formatPoint(assessmentScore(report.items).maximum)} pt ({report.masteredCount}/{report.totalCount})
                           </span>
                         </div>
                       </td>

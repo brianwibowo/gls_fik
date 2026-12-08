@@ -12,6 +12,7 @@ import (
 	"unicode/utf8"
 
 	"gls_fik/backend/internal/config"
+	"gls_fik/backend/internal/curriculum"
 	"gls_fik/backend/internal/model"
 
 	"github.com/gin-gonic/gin"
@@ -183,6 +184,9 @@ func (req videoRequest) validate() string {
 			if strings.TrimSpace(item.Name) == "" || utf8.RuneCountInString(item.Name) > 500 {
 				return "Nama checklist wajib diisi, maksimal 500 karakter"
 			}
+			if item.Points != nil && (*item.Points < 0 || *item.Points > 10) {
+				return "Bobot checklist harus antara 0 dan 10"
+			}
 			if item.ID != "" && (!validRecordID.MatchString(item.ID) || seen[item.ID]) {
 				return "ID checklist tidak valid atau duplikat"
 			}
@@ -234,6 +238,9 @@ func CreateVideo(c *gin.Context) {
 		if err := tx.Omit("ChecklistItems").Create(&video).Error; err != nil {
 			return err
 		}
+		if known, err := curriculum.SyncVideo(tx, &video); known || err != nil {
+			return err
+		}
 		items := req.ChecklistItems
 		if items == nil {
 			defaults, err := curriculumChecklist(tx, video)
@@ -263,6 +270,9 @@ func checkCategory(tx *gorm.DB, id string) error {
 }
 
 func curriculumChecklist(tx *gorm.DB, video model.Video) ([]model.VideoChecklistItem, error) {
+	if items, known := curriculum.Definitions(video, nil); known {
+		return items, nil
+	}
 	level := curriculumLevel(video.Level)
 	items := []model.VideoChecklistItem{}
 	if level == 0 {
@@ -314,7 +324,7 @@ func replaceChecklist(tx *gorm.DB, video *model.Video, items []model.VideoCheckl
 		return err
 	}
 	if len(items) > 0 {
-		if err := tx.Clauses(clause.OnConflict{Columns: []clause.Column{{Name: "video_id"}, {Name: "id"}}, DoUpdates: clause.AssignmentColumns([]string{"name", "order"})}).Create(&items).Error; err != nil {
+		if err := tx.Clauses(clause.OnConflict{Columns: []clause.Column{{Name: "video_id"}, {Name: "id"}}, DoUpdates: clause.AssignmentColumns([]string{"name", "order", "points"})}).Create(&items).Error; err != nil {
 			return err
 		}
 	}
@@ -355,6 +365,9 @@ func UpdateVideo(c *gin.Context) {
 		req.apply(&video)
 		video.ChecklistInitialized = true
 		if err := tx.Omit("ChecklistItems").Save(&video).Error; err != nil {
+			return err
+		}
+		if known, err := curriculum.SyncVideo(tx, &video); known || err != nil {
 			return err
 		}
 		if req.ChecklistItems != nil {

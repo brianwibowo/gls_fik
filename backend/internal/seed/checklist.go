@@ -99,6 +99,9 @@ func seedVideoChecklists(db *gorm.DB) {
 			if err := tx.Clauses(clause.Locking{Strength: "UPDATE"}).First(&current, "id = ?", video.ID).Error; err != nil {
 				return err
 			}
+			if current.ChecklistInitialized {
+				return nil
+			}
 			var existingCount int64
 			if err := tx.Model(&model.VideoChecklistItem{}).Where("video_id = ?", current.ID).Count(&existingCount).Error; err != nil {
 				return err

@@ -53,6 +53,7 @@ type Video struct {
 	UpdatedAt            time.Time            `json:"updatedAt"`
 	ChecklistItems       []VideoChecklistItem `gorm:"foreignKey:VideoID;constraint:OnDelete:CASCADE" json:"checklistItems"`
 	ChecklistInitialized bool                 `gorm:"not null;default:false" json:"-"`
+	ChecklistVersion     string               `gorm:"type:varchar(64)" json:"checklistVersion"`
 }
 
 // Technique represents a curriculum skill/movement item for an apparatus level
@@ -92,10 +93,11 @@ type TechniqueEvaluation struct {
 }
 
 type VideoChecklistItem struct {
-	VideoID string `gorm:"primaryKey;type:varchar(64)" json:"-"`
-	ID      string `gorm:"primaryKey;type:varchar(64)" json:"id"`
-	Name    string `gorm:"type:varchar(500);not null" json:"name"`
-	Order   int    `gorm:"not null;default:0" json:"-"`
+	VideoID string   `gorm:"primaryKey;type:varchar(64)" json:"-"`
+	ID      string   `gorm:"primaryKey;type:varchar(64)" json:"id"`
+	Name    string   `gorm:"type:varchar(500);not null" json:"name"`
+	Points  *float64 `gorm:"type:numeric(8,2)" json:"points"`
+	Order   int      `gorm:"not null;default:0" json:"-"`
 }
 
 type PersonalVideoProgress struct {
@@ -130,6 +132,8 @@ type AthleteReport struct {
 	MasteredCount   int                 `gorm:"not null;default:0" json:"masteredCount"`
 	UnmasteredCount int                 `gorm:"not null;default:0" json:"unmasteredCount"`
 	Percentage      float64             `gorm:"not null;default:0" json:"percentage"`
+	ScoringVersion  string              `gorm:"type:varchar(64)" json:"scoringVersion"`
+	PreviousScoring string              `gorm:"type:text" json:"-"`
 	Items           []AthleteReportItem `gorm:"foreignKey:ReportID;constraint:OnDelete:CASCADE" json:"items"`
 	CreatedAt       time.Time           `json:"createdAt"`
 	UpdatedAt       time.Time           `json:"updatedAt"`
@@ -137,10 +141,11 @@ type AthleteReport struct {
 
 // AthleteReportItem stores each checklist item status and note inside an AthleteReport
 type AthleteReportItem struct {
-	ReportID string `gorm:"primaryKey;type:varchar(64)" json:"-"`
-	ItemID   string `gorm:"primaryKey;type:varchar(64)" json:"id"`
-	Name     string `gorm:"type:varchar(500);not null" json:"name"`
-	Status   string `gorm:"type:varchar(16);not null;default:'pending';check:status IN ('pending','understood')" json:"status"`
-	Note     string `gorm:"type:text" json:"note"`
-	Order    int    `gorm:"not null;default:0" json:"-"`
+	ReportID string   `gorm:"primaryKey;type:varchar(64)" json:"-"`
+	ItemID   string   `gorm:"primaryKey;type:varchar(64)" json:"id"`
+	Name     string   `gorm:"type:varchar(500);not null" json:"name"`
+	Points   *float64 `gorm:"type:numeric(8,2)" json:"points"`
+	Status   string   `gorm:"type:varchar(16);not null;default:'pending';check:status IN ('pending','understood')" json:"status"`
+	Note     string   `gorm:"type:text" json:"note"`
+	Order    int      `gorm:"not null;default:0" json:"-"`
 }

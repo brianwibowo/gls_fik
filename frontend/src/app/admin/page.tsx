@@ -9,6 +9,7 @@ import { apiCreateCategory, apiCreateVideo, apiDeleteCategory, apiDeleteVideo, a
 import { extractDriveFileId } from '@/lib/utils';
 import { videoLevelLabel } from '@/lib/video-level';
 import { parseExecutionPoints, serializeExecutionPoints, type ExecutionPoint } from '@/lib/execution';
+import { wordChecklist } from '@/lib/assessment';
 import { prepareCategoryCover } from '@/lib/category-cover';
 import { CategoryCover } from '@/components/CategoryCover';
 import { VideoThumbnail } from '@/components/VideoThumbnail';
@@ -214,6 +215,7 @@ function AdminVideoManagement() {
   const driveID = episodeForm ? extractDriveFileId(episodeForm.driveLink.trim()) : '';
   const validDriveID = /^[a-zA-Z0-9_-]{10,}$/.test(driveID) ? driveID : '';
   const selectedCategory = categories.find(category => category.id === episodeForm?.categoryId);
+  const standardChecklist = episodeForm ? wordChecklist(episodeForm.categoryId, episodeForm.level, episodeForm.episodeNum) : undefined;
   const changeEpisode = <K extends keyof EpisodeForm>(key: K, value: EpisodeForm[K]) => setEpisodeForm(form => form ? { ...form, [key]: value } : null);
 
   return <div className={styles.page}>
@@ -345,7 +347,18 @@ function AdminVideoManagement() {
               </div>
               <p className={styles.hint}>Wajib diisi minimal 1 poin penilaian beserta nilai point-nya.</p>
             </div>
-            <label htmlFor="episode-checklist">Checklist materi <span className={styles.optional}>(opsional)</span><textarea id="episode-checklist" rows={5} value={episodeForm.checklistText} onChange={event => changeEpisode('checklistText', event.target.value)} aria-describedby="checklist-help" /></label><p id="checklist-help" className={styles.hint}>Satu poin per baris, maksimal 100 poin. Poin dengan teks yang sama mempertahankan progres pengguna, termasuk setelah diurutkan ulang. Mengubah teks membuat poin baru.</p>
+            {standardChecklist ? (
+              <section aria-label="Checklist dan bobot sesuai Word" className={styles.context}>
+                <h3>Checklist dan bobot level</h3>
+                <p className={styles.hint}>Mengikuti Lembar Penilaian Progress Senam Artistik. Total 10,00 poin per level.</p>
+                <ol className="mt-3 space-y-3">
+                  {standardChecklist.map(item => <li key={item.id} className="flex items-start justify-between gap-4 text-sm"><span>{item.name}</span><strong className="shrink-0">{item.points?.toFixed(2).replace('.', ',')} poin</strong></li>)}
+                </ol>
+              </section>
+            ) : <>
+              <label htmlFor="episode-checklist">Checklist materi <span className={styles.optional}>(opsional)</span><textarea id="episode-checklist" rows={5} value={episodeForm.checklistText} onChange={event => changeEpisode('checklistText', event.target.value)} aria-describedby="checklist-help" /></label>
+              <p id="checklist-help" className={styles.hint}>Satu poin per baris, maksimal 100 poin. Poin dengan teks yang sama mempertahankan progres pengguna. Kategori khusus yang belum mempunyai bobot memakai pembagian 10 poin secara merata.</p>
+            </>}
           </fieldset>
           <aside className={styles.preview} aria-label="Pratinjau episode"><h3>Pratinjau episode</h3><div className={styles.tabs}><button type="button" aria-pressed={!previewPlayer} onClick={() => setPreviewPlayer(false)}>Kartu video</button><button type="button" aria-pressed={previewPlayer} onClick={() => setPreviewPlayer(true)}>Uji putar</button></div>
             {previewPlayer ? validDriveID ? <iframe title="Uji putar video Google Drive" src={`https://drive.google.com/file/d/${validDriveID}/preview`} allow="autoplay; fullscreen" allowFullScreen /> : <div className={styles.previewEmpty}>Masukkan tautan video untuk menguji pemutar.</div> : <div className={styles.previewImage}><VideoThumbnail key={validDriveID} video={{ title: episodeForm.title || 'episode baru', thumbnail: '', driveFileId: validDriveID }} sizes="420px" /><span>EP {episodeForm.episodeNum} • {episodeForm.level}</span></div>}

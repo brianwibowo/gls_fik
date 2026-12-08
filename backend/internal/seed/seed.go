@@ -40,6 +40,7 @@ func SeedData(db *gorm.DB) {
 	if err := db.Model(&model.Technique{}).Count(&techCount).Error; err == nil && techCount == 0 {
 		seedTechniques(db)
 	}
+	seedWordAssessments(db)
 	seedVideoChecklists(db)
 	seedVideoExecutions(db)
 }

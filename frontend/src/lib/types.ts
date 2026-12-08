@@ -34,11 +34,13 @@ export interface Video {
   isFree: boolean;     // true = watchable without login
   createdAt: string;
   checklistItems?: ChecklistDefinition[];
+  checklistVersion?: string;
 }
 
 export interface ChecklistDefinition {
   id: string;
   name: string;
+  points?: number | null;
 }
 
 export type LearningStatus = 'pending' | 'review' | 'understood';
@@ -74,6 +76,7 @@ export type ReportItemStatus = 'pending' | 'understood';
 export interface AthleteReportItem {
   id: string;
   name: string;
+  points?: number | null;
   status: ReportItemStatus;
   note: string;
 }
@@ -95,6 +98,9 @@ export interface AthleteReport {
   unmasteredCount: number;
   percentage: number;
   items: AthleteReportItem[];
+  earnedPoints?: number;
+  totalPoints?: number;
+  scoringVersion?: string;
   createdAt: string;
   updatedAt: string;
 }

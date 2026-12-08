@@ -5,6 +5,7 @@ import (
 	"unicode/utf8"
 
 	"gls_fik/backend/internal/config"
+	"gls_fik/backend/internal/curriculum"
 	"gls_fik/backend/internal/model"
 
 	"github.com/gin-gonic/gin"
@@ -13,10 +14,11 @@ import (
 )
 
 type PersonalTrackerItem struct {
-	ID     string `json:"id"`
-	Name   string `json:"name"`
-	Status string `json:"status"`
-	Note   string `json:"note"`
+	ID     string   `json:"id"`
+	Name   string   `json:"name"`
+	Points *float64 `json:"points"`
+	Status string   `json:"status"`
+	Note   string   `json:"note"`
 }
 
 type PersonalTrackerResponse struct {
@@ -55,23 +57,27 @@ func GetPersonalVideoTracker(c *gin.Context) {
 	if len(notes) > 0 {
 		response.PersonalNote = notes[0].Note
 	}
+	var earnedPoints, totalPoints float64
 	for _, definition := range video.ChecklistItems {
 		p := byID[definition.ID]
 		if p.Status == "" {
 			p.Status = "pending"
 		}
-		response.Items = append(response.Items, PersonalTrackerItem{ID: definition.ID, Name: definition.Name, Status: p.Status, Note: p.Note})
+		response.Items = append(response.Items, PersonalTrackerItem{ID: definition.ID, Name: definition.Name, Points: definition.Points, Status: p.Status, Note: p.Note})
+		points := curriculum.ItemPoints(definition.Points, len(video.ChecklistItems))
+		totalPoints += points
 		switch p.Status {
 		case "understood":
 			response.UnderstoodCount++
+			earnedPoints += points
 		case "review":
 			response.ReviewCount++
 		default:
 			response.PendingCount++
 		}
 	}
-	if response.TotalCount > 0 {
-		response.Percentage = float64(response.UnderstoodCount) * 100 / float64(response.TotalCount)
+	if totalPoints > 0 {
+		response.Percentage = earnedPoints * 100 / totalPoints
 	}
 	c.Header("Cache-Control", "private, no-store")
 	c.JSON(http.StatusOK, response)
@@ -110,7 +116,7 @@ func UpdatePersonalVideoItem(c *gin.Context) {
 		videoLookupError(c, err)
 		return
 	}
-	c.JSON(http.StatusOK, PersonalTrackerItem{ID: item.ID, Name: item.Name, Status: progress.Status, Note: progress.Note})
+	c.JSON(http.StatusOK, PersonalTrackerItem{ID: item.ID, Name: item.Name, Points: item.Points, Status: progress.Status, Note: progress.Note})
 }
 
 func UpdatePersonalVideoNote(c *gin.Context) {

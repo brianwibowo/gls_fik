@@ -86,6 +86,10 @@ func testRouter() *gin.Engine {
 	auth.GET("/videos/:id/tracker", GetPersonalVideoTracker)
 	auth.PUT("/videos/:id/tracker/items/:itemId", UpdatePersonalVideoItem)
 	auth.PUT("/videos/:id/tracker/note", UpdatePersonalVideoNote)
+	auth.GET("/videos/:id/reports", GetVideoAthleteReports)
+	auth.POST("/videos/:id/reports", CreateAthleteReport)
+	auth.PUT("/reports/:id", UpdateAthleteReport)
+	auth.DELETE("/reports/:id", DeleteAthleteReport)
 	auth.GET("/tracker", GetAthleteTechniqueTracker)
 	auth.POST("/tracker/toggle", ToggleAthleteProgress)
 	admin := auth.Group("", middleware.AdminOnly())
@@ -93,6 +97,7 @@ func testRouter() *gin.Engine {
 	admin.PUT("/categories/:id", UpdateCategory)
 	admin.DELETE("/categories/:id", DeleteCategory)
 	admin.GET("/users", GetUsers)
+	admin.GET("/admin/reports", GetAdminAthleteReports)
 	admin.POST("/users", CreateUser)
 	admin.PUT("/users/:id", UpdateUser)
 	admin.POST("/videos", CreateVideo)
@@ -379,21 +384,22 @@ func TestSeedDoesNotOverwriteAdminMetadataOrChecklist(t *testing.T) {
 	if err := db.Where("video_id = ?", "vid-vt-1").Order("video_checklist_items.order ASC").Find(&freshChecklist).Error; err != nil {
 		t.Fatal(err)
 	}
-	if len(freshChecklist) != 7 || freshChecklist[5].ID != "tech-vt-1-7" || freshChecklist[6].ID != "tech-vt-1-6" {
-		t.Fatal("fresh Level 1 vault checklist order mismatches video description")
+	if len(freshChecklist) != 1 || freshChecklist[0].Points == nil || *freshChecklist[0].Points != 10 {
+		t.Fatal("vault must assess one complete routine worth 10 points")
 	}
 	custom := model.Video{ID: "existing-dasar", CategoryID: "cat-vt", Title: "Materi lama", Level: "Dasar"}
 	if err := db.Create(&custom).Error; err != nil {
 		t.Fatal(err)
 	}
 	db.Model(&model.Video{}).Where("id = ?", "vid-vt-1").Updates(map[string]any{"title": "Judul admin", "description": "Deskripsi admin", "thumbnail": "https://example.com/frame.jpg"})
-	db.Model(&model.VideoChecklistItem{}).Where("video_id = ? AND id = ?", "vid-vt-1", "tech-vt-1-1").Update("name", "Checklist admin")
+	db.Create(&model.Category{ID: "cat-custom", Name: "Materi khusus"})
+	db.Create(&model.Video{ID: "custom-checklist", CategoryID: "cat-custom", Title: "Khusus", ChecklistInitialized: true, ChecklistItems: []model.VideoChecklistItem{{ID: "custom-point", Name: "Checklist admin"}}})
 	seed.SeedData(db)
 	var customChecklist []model.VideoChecklistItem
 	if err := db.Where("video_id = ?", custom.ID).Find(&customChecklist).Error; err != nil {
 		t.Fatal(err)
 	}
-	if len(customChecklist) != 7 {
+	if len(customChecklist) != 1 {
 		t.Fatal("existing Indonesian level alias did not initialize curriculum")
 	}
 	var video model.Video
@@ -401,17 +407,9 @@ func TestSeedDoesNotOverwriteAdminMetadataOrChecklist(t *testing.T) {
 	if video.Title != "Judul admin" || video.Description != "Deskripsi admin" || video.Thumbnail != "https://example.com/frame.jpg" {
 		t.Fatal("startup overwrote admin video edits")
 	}
-	found := false
-	for _, item := range video.ChecklistItems {
-		if item.ID == "tech-vt-1-1" {
-			found = true
-			if item.Name != "Checklist admin" {
-				t.Fatal("startup overwrote checklist")
-			}
-		}
-	}
-	if !found {
-		t.Fatal("curriculum was not seeded per video")
+	var customDefinition model.VideoChecklistItem
+	if err := db.Where("video_id = ?", "custom-checklist").First(&customDefinition).Error; err != nil || customDefinition.Name != "Checklist admin" {
+		t.Fatal("startup overwrote custom category checklist")
 	}
 	var users int64
 	db.Model(&model.User{}).Count(&users)
