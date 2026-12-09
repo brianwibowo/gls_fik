@@ -1,0 +1,48 @@
+services:
+  # Database PostgreSQL
+  db:
+    image: postgres:15-alpine
+    container_name: gls_postgres
+    restart: always
+    environment:
+      POSTGRES_USER: ${DB_USER:-gls_user}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-gls_password_secret}
+      POSTGRES_DB: ${DB_NAME:-gls_fik_db}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U ${DB_USER:-gls_user} -d ${DB_NAME:-gls_fik_db}",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # Backend Go REST API (prebuilt image dari GHCR, tanpa build di VPS)
+  backend:
+    image: ${BACKEND_IMAGE:-ghcr.io/brianwibowo/gls_fik-backend:latest}
+    pull_policy: always
+    container_name: gls_backend
+    restart: always
+    ports:
+      - "127.0.0.1:8088:8080"
+    environment:
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_USER: ${DB_USER:-gls_user}
+      DB_PASSWORD: ${DB_PASSWORD:-gls_password_secret}
+      DB_NAME: ${DB_NAME:-gls_fik_db}
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET to a long random secret}
+      FRONTEND_URL: ${FRONTEND_URL:-https://gymnasticcomplevel.com,https://www.gymnasticcomplevel.com}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-304279877283-ac95u738navvg0vqm4e0cce84bvioiaf.apps.googleusercontent.com}
+      ADMIN_EMAILS: ${ADMIN_EMAILS:-admin@gls.id}
+      PUBLIC_API_URL: ${PUBLIC_API_URL:-https://api.gymnasticcomplevel.com}
+      GIN_MODE: release
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  postgres_data:
