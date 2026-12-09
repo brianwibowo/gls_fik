@@ -7,7 +7,6 @@ import { useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/auth';
 import { GoogleLogin } from '@react-oauth/google';
 import {
-  Activity,
   ArrowLeft,
   AlertCircle,
   ShieldCheck,
@@ -52,17 +51,16 @@ function LoginForm() {
         <div className="absolute inset-0 bg-black/20" />
 
         {/* Top Branding */}
-        <div className="relative z-10 flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-[#c1ff72] flex items-center justify-center text-[#1f2a2e] font-black shadow-lg">
-            <Activity className="w-5 h-5 stroke-[3]" />
-          </div>
-          <div>
-            <span className="text-lg font-black tracking-tight text-white block leading-none">
-              GCL
-            </span>
-            <span className="text-xs text-slate-300 font-medium">
-              Gymnastics Competition Level
-            </span>
+        <div className="relative z-10 flex items-center">
+          <div className="inline-flex items-center rounded-xl bg-white/95 px-3 py-1.5 shadow-lg">
+            <Image
+              src="/images/gcl-logo.png"
+              alt="Gymnastics Competition Level (GCL)"
+              width={990}
+              height={334}
+              priority
+              className="h-9 w-auto object-contain"
+            />
           </div>
         </div>
 
@@ -110,8 +108,14 @@ function LoginForm() {
 
           {/* Title Area */}
           <div>
-            <div className="w-10 h-10 rounded-xl bg-[#c1ff72] flex items-center justify-center text-[#1f2a2e] mb-4 shadow-md lg:hidden">
-              <Activity className="w-5 h-5 stroke-[3]" />
+            <div className="inline-flex items-center rounded-xl bg-white/95 px-3 py-1.5 mb-4 shadow-md lg:hidden">
+              <Image
+                src="/images/gcl-logo.png"
+                alt="Gymnastics Competition Level (GCL)"
+                width={990}
+                height={334}
+                className="h-8 w-auto object-contain"
+              />
             </div>
             <h1 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
               Sign in to GCL

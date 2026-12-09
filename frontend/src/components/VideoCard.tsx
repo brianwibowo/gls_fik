@@ -6,7 +6,7 @@ import { Play, Lock, Clock, ArrowUpRight } from 'lucide-react';
 import type { Video } from '@/lib/types';
 import { useAuth } from '@/lib/auth';
 import { VideoThumbnail } from '@/components/VideoThumbnail';
-import { videoLevelLabel, videoDisplayTitle } from '@/lib/video-level';
+import { videoDisplayTitle } from '@/lib/video-level';
 
 interface VideoCardProps {
   video: Video;
@@ -66,10 +66,7 @@ export function VideoCard({ video, categoryName, className = '', dark = false }:
         </div>
 
         {/* Bottom meta */}
-        <div className="absolute bottom-2 left-2 right-2 flex items-center justify-between pointer-events-none">
-          <span className="px-2 py-0.5 rounded-md bg-black/80 text-[10px] font-black text-white">
-            EP {video.episodeNum}
-          </span>
+        <div className="absolute bottom-2 left-2 right-2 flex items-center justify-end pointer-events-none">
           <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-black/80 text-[10px] font-medium text-slate-200">
             <Clock className="w-3 h-3 text-[#C1FF72]" />
             {video.duration}
@@ -90,20 +87,10 @@ export function VideoCard({ video, categoryName, className = '', dark = false }:
         </div>
 
         <div
-          className={`mt-4 flex items-center justify-between pt-3 border-t ${
+          className={`mt-4 flex items-center justify-end pt-3 border-t ${
             dark ? 'border-white/10' : 'border-slate-100'
           }`}
         >
-          <span
-            className={`px-2.5 py-0.5 rounded-md border text-[11px] font-bold ${
-              dark
-                ? 'bg-[#111315] border-white/12 text-zinc-200'
-                : 'bg-[#F4F8FA] border-slate-200 text-[#1F2A2E]'
-            }`}
-          >
-            {videoLevelLabel(video.level)}
-          </span>
-
           <span
             className={`text-xs font-black inline-flex items-center gap-1 ${
               dark ? 'text-[#c1ff72] group-hover:text-white' : 'text-[#1F2A2E] group-hover:text-slate-900'

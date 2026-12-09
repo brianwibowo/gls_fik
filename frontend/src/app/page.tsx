@@ -15,7 +15,6 @@ import { apiGetCategories, apiGetVideos } from '@/lib/api';
 import { englishCategoryName } from '@/lib/video-level';
 import type { Category, Video } from '@/lib/types';
 import {
-  Activity,
   ChevronLeft,
   ChevronRight,
   ArrowUpRight,
@@ -541,13 +540,16 @@ export default function HomePage() {
       {/* Footer (Dark Anchoring Footer) */}
       <footer className="border-t border-[#29363B] bg-[#172124] py-12 text-center text-xs text-slate-400">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-3">
-          <div className="flex flex-wrap items-center justify-center gap-2.5">
-            <div className="w-7 h-7 rounded-xl bg-[#C1FF72] flex items-center justify-center text-[#1F2A2E] shadow-sm">
-              <Activity className="w-4 h-4 stroke-[3]" />
+          <div className="flex items-center justify-center">
+            <div className="inline-flex items-center rounded-xl bg-white/95 px-3 py-1.5 shadow-sm">
+              <Image
+                src="/images/gcl-logo.png"
+                alt="Gymnastics Competition Level (GCL)"
+                width={990}
+                height={334}
+                className="h-8 w-auto object-contain"
+              />
             </div>
-            <span className="font-black text-sm text-white">GCL</span>
-            <span className="text-slate-600">•</span>
-            <span className="font-semibold text-xs text-slate-400">Gymnastics Competition Level</span>
           </div>
           <p className="text-xs text-slate-400 max-w-md mx-auto leading-relaxed">
             Digital gymnastics curriculum platform for coaches, athletes, and students of the Faculty of Sports Science.

@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/auth';
@@ -12,7 +13,6 @@ import {
   ExternalLink,
   Menu,
   X,
-  Activity,
   ChevronLeft,
   ChevronRight,
   Shield,
@@ -85,21 +85,33 @@ export default function AdminLayout({
           <div className="flex items-center justify-between pb-5 border-b border-slate-100">
             <Link
               href="/admin"
-              className={`flex items-center gap-3 overflow-hidden ${isCollapsed ? 'justify-center w-full' : ''}`}
+              className={`flex items-center overflow-hidden ${isCollapsed ? 'justify-center w-full' : 'flex-col items-start gap-1'}`}
               title="GCL Admin"
             >
-              <div className="w-10 h-10 rounded-xl bg-[#c1ff72] flex items-center justify-center text-[#1f2a2e] font-black text-base shadow-sm shrink-0">
-                <Activity className="w-5 h-5 stroke-[2.5]" />
-              </div>
-              {!isCollapsed && (
-                <div className="min-w-0">
-                  <span className="text-base font-black text-slate-900 tracking-tight block leading-tight">
-                    GCL
-                  </span>
-                  <span className="text-[11px] font-bold text-emerald-700 uppercase tracking-wider">
+              {isCollapsed ? (
+                <div className="w-10 h-10 overflow-hidden shrink-0">
+                  <Image
+                    src="/images/gcl-logo.png"
+                    alt="GCL Admin"
+                    width={990}
+                    height={334}
+                    className="h-10 w-auto max-w-none object-contain object-left"
+                  />
+                </div>
+              ) : (
+                <>
+                  <Image
+                    src="/images/gcl-logo.png"
+                    alt="Gymnastics Competition Level"
+                    width={990}
+                    height={334}
+                    priority
+                    className="h-9 w-auto object-contain"
+                  />
+                  <span className="text-[10px] font-bold text-emerald-700 uppercase tracking-wider pl-0.5">
                     Admin Panel
                   </span>
-                </div>
+                </>
               )}
             </Link>
 
@@ -212,14 +224,17 @@ export default function AdminLayout({
 
       {/* Mobile top navigation */}
       <div className="md:hidden bg-white border-b border-slate-200 px-4 py-3 flex items-center justify-between sticky top-0 z-40 shadow-sm">
-        <Link href="/admin" className="flex items-center gap-2.5">
-          <div className="w-9 h-9 rounded-xl bg-[#c1ff72] flex items-center justify-center text-[#1f2a2e] font-black shadow-sm">
-            <Activity className="w-4 h-4 stroke-[2.5]" />
-          </div>
-          <div>
-            <span className="font-black text-slate-900 text-base leading-none block">GCL</span>
-            <span className="text-[10px] font-bold text-emerald-700 uppercase tracking-wider">Admin Panel</span>
-          </div>
+        <Link href="/admin" className="flex items-center gap-2">
+          <Image
+            src="/images/gcl-logo.png"
+            alt="Gymnastics Competition Level"
+            width={990}
+            height={334}
+            className="h-8 w-auto object-contain"
+          />
+          <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-md uppercase tracking-wider">
+            Admin
+          </span>
         </Link>
 
         <button

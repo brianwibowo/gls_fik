@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useAuth } from '@/lib/auth';
@@ -8,7 +9,6 @@ import { apiGetCategories, apiGetVideos } from '@/lib/api';
 import type { Category, Video } from '@/lib/types';
 import { APPARATUS_DATA } from '@/components/landing/ApparatusSection';
 import {
-  Activity,
   LogOut,
   ChevronDown,
   Shield,
@@ -167,32 +167,19 @@ export function Navbar() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
           {/* Brand */}
-          <Link href="/" aria-label="Gymnastics Competition Level (GCL)" className="flex shrink-0 items-center gap-2.5 sm:gap-3">
-            <div
-              className={`w-8 h-8 rounded-xl flex items-center justify-center font-black text-sm transition-all shadow-xs ${
-                isSolid
-                  ? 'bg-[#1f2a2e] text-[#c1ff72] border border-[#1f2a2e]'
-                  : 'bg-[#c1ff72] text-[#1f2a2e] shadow-md'
-              }`}
-            >
-              <Activity className="w-4 h-4 stroke-[2.5]" />
-            </div>
-            <div className="flex flex-col">
-              <span
-                className={`text-base font-black tracking-tight leading-tight transition-colors ${
-                  isSolid ? 'text-[#1f2a2e]' : 'text-white drop-shadow-xs'
-                }`}
-              >
-                GCL
-              </span>
-              <span
-                className={`hidden min-[380px]:block text-[10px] font-bold transition-colors ${
-                  isSolid ? 'text-[#1f2a2e]/70' : 'text-slate-300'
-                }`}
-              >
-                Gymnastics Competition Level
-              </span>
-            </div>
+          <Link
+            href="/"
+            aria-label="Gymnastics Competition Level (GCL)"
+            className="flex shrink-0 items-center rounded-xl bg-white/95 px-2.5 py-1 shadow-xs transition-transform hover:scale-[1.01]"
+          >
+            <Image
+              src="/images/gcl-logo.png"
+              alt="Gymnastics Competition Level"
+              width={990}
+              height={334}
+              priority
+              className="h-8 sm:h-9 w-auto object-contain"
+            />
           </Link>
 
           {/* Center Desktop Navigation */}
